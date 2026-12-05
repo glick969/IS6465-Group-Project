@@ -4,12 +4,17 @@ Kitten Factory is a front-end prototype for a ski manufacturing company. This co
 
 ## Run the project
 
+<<<<<<< HEAD
 In the course PHP-enabled environment (PHP 8 with the `pdo_sqlite` extension), open a terminal in this folder:
+=======
+In the course PHP-enabled environment, open a terminal in this folder:
+>>>>>>> 45a02a37dac06c71aee4ae4df83edb284cd40e95
 
 ```sh
 php -S localhost:8000 router.php
 ```
 
+<<<<<<< HEAD
 Open http://localhost:8000/index.php. The SQLite database is created automatically on the first page load; see [DB/README.md](DB/README.md) for the reset command and test accounts. Always include `router.php`: it blocks web access to the database file, SQL scripts, and helper code.
 
 `preview.py` serves pages without running PHP, so it no longer works for this project.
@@ -103,12 +108,55 @@ Forms that change data must include `<?= csrf_field() ?>` and check `csrf_valid(
 | Combined ethics and critical thinking reflection | [Team reflection](docs/reflection/Team_Reflection.md) |
 | Current checks and remaining verification | [Verification record](docs/testing/verification.md) |
 
+=======
+Open http://localhost:8000/index.php. There is no build step, package installation, database setup, or external asset dependency. JavaScript must be enabled for interactive demonstrations.
+
+If PHP is unavailable, `python3 preview.py` serves these HTML-only PHP pages for local preview; it does not execute PHP. Passing this preview is not evidence of a PHP runtime test.
+
+## Pages and demonstrations
+
+| Area | Start page | Demonstration |
+|---|---|---|
+| Home | index.php | Navigate to both modules and the public catalog |
+| Login | security/login.php | Fictional employee, administrator, and customer accounts |
+| Products | products/index.php | Create, search/view, edit, and delete/inactivate products |
+| Customer catalog | products/catalog.php | Active products and public fields only |
+| Raw materials | materials/index.php | Create, search/view, edit/adjust stock, and delete/inactivate materials |
+
+Product examples: P1002 has no dependencies and can be deleted after confirmation; P1001 has transaction history and can be inactivated; P1003 has material requirements that block deletion. A product price update retains its ID. Product stock uses whole pairs; prices and manufacturing costs must be nonnegative.
+
+Material examples: M2003 demonstrates stock adjustments and low-stock indicators. Production use cannot reduce stock below zero. Every adjustment records its reason, employee, amount, and time. Any adjustment, including an initial count or correction, is inventory history and prevents permanent deletion. M2006 has zero stock, no links, and no history, so it is the eligible deletion example. Units are locked when stock, any adjustment history, or product links exist.
+
+Login uses the fictional accounts displayed on its page with the password `Workshop-2026`. Employee/admin demonstrations open Raw materials; customer demonstrations open the catalog. Incorrect credentials produce a general error; five failed attempts pause the form for 30 seconds. These behaviors are demonstrations, not real authentication or protection against attacks. Client-side SHA-256 is not the final application's password-storage design.
+
+Temporary changes are stored in sessionStorage for the current tab. The reset controls restore sample records; counters can continue to avoid reusing IDs. Staff pages remain directly accessible. Do not enter real credentials or sensitive information.
+
+## Submission documents
+
+| Deliverable | Location |
+|---|---|
+| All diagrams and ERD in one visual index | [Design atlas](docs/design-atlas.html) |
+| Overall use case model and login model | docs/use-case-model/ |
+| Eight CRUD use case documents | docs/use-cases/UC-P01 through UC-P04 and UC-M01 through UC-M04 DOCX files |
+| Eight activity diagrams | docs/activity-diagrams/ (DOT, SVG, PNG) |
+| Product, material, and login wireframes | docs/wireframes/ (SVG, PNG) |
+| ERD and data dictionary | [ERD SVG](DB/ERD.svg), [ERD PNG](DB/ERD.png), [data dictionary](DB/data-dictionary.md) |
+| Product requirements and business rules | docs/requirements/Product_Requirements_and_Business_Rules.docx |
+| Team scope and artifact traceability | [Team traceability](docs/requirements/Team_Scope_and_Traceability.md) |
+| Combined ethics and critical thinking reflection | [Team reflection](docs/reflection/Team_Reflection.md) |
+| Current checks and remaining verification | [Verification record](docs/testing/verification.md) |
+
+>>>>>>> 45a02a37dac06c71aee4ae4df83edb284cd40e95
 SVG files support zooming; PNGs are convenient for inclusion in documents. Open the design atlas in a browser to review both modules and the proposed data model. Orders, payments, shipping, and returns in the ERD describe later application scope and are not implemented pages in this midterm.
 
 ## Team contributions
 
 - Product Management contributor (Member A): product pages and supporting documents, home page, shared styling, overall use case model, product requirements, and reflection contribution; combined documentation and atlas cleanup.
+<<<<<<< HEAD
 - Tyler Glick (Member B): login and security, raw material pages on the database, user management, employees, the sales report, their use cases, activity diagrams, and wireframes, the database schema and seed data, ERD/data dictionary, and reflection contribution.
+=======
+- Tyler Glick (Member B): login and raw material pages, material documents and diagrams, ERD/data dictionary, reflection contribution, and revised material history/unit rules.
+>>>>>>> 45a02a37dac06c71aee4ae4df83edb284cd40e95
 - Both members: review the shared design, explain the submitted work, record their actual contributions, and perform the final merged-project check. Author names and approvals should reflect actual student review.
 
 ## Verification status
