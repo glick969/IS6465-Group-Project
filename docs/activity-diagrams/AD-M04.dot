@@ -1,28 +1,51 @@
-digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-M04  Delete or inactivate raw material\nMidterm activity flow: temporary sample data; no real authentication";
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-M04  Delete or inactivate raw material\nFinal system: SQLite database; Employee or Admin role required";
 
 open [label="Employee: select removal option",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
 exists [shape=diamond,label="Material exists?",fillcolor="#ffffff"];
-missing [label="Prototype: not-found; no change"];
+missing [label="System: not-found; no change"];
 links [shape=diamond,label="Product links or any
 stock history?",fillcolor="#ffffff"];
 stock [shape=diamond,label="Stock on hand above zero?",fillcolor="#ffffff"];
-historyUI [label="Prototype: block deletion; offer inactivation"];
-stockUI [label="Prototype: explain stock blocker; offer inactivation"];
-eligibleUI [label="Prototype: show eligible deletion confirmation"];
+historyUI [label="System: block deletion; offer inactivation"];
+stockUI [label="System: explain stock blocker; offer inactivation"];
+eligibleUI [label="System: show eligible deletion confirmation"];
 mergeOptions [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
 action [shape=diamond,label="Employee confirms
 permitted action?",fillcolor="#ffffff"];
-cancel [label="Prototype: keep record; return to details"];
-mutate [label="Prototype: recheck rules; delete eligible record
-or set material Inactive"];
-storage [shape=diamond,label="Temporary save succeeds?",fillcolor="#ffffff"];
-success [label="Prototype: return to list with explicit outcome"];
-failure [label="Prototype: show storage failure; no success claim"];
-start -> open -> exists; exists -> missing [label="No"]; missing -> end;
-exists -> links [label="Yes"]; links -> historyUI [label="Yes"]; links -> stock [label="No"];
-stock -> stockUI [label="Yes"]; stock -> eligibleUI [label="No"];
-historyUI -> mergeOptions; stockUI -> mergeOptions; eligibleUI -> mergeOptions; mergeOptions -> action;
-action -> cancel [label="No / already inactive"]; cancel -> end;
-action -> mutate [label="Yes"]; mutate -> storage;
-storage -> success [label="Yes"]; success -> end; storage -> failure [label="No"]; failure -> end;
+cancel [label="System: keep record; return to details"];
+recheck [label="System: start transaction; reload material
+and recheck links, history, and stock"];
+still [shape=diamond,label="Action still allowed?",fillcolor="#ffffff"];
+stale [label="System: roll back; show current options"];
+mutate [label="System: delete eligible record or set
+material Inactive; commit"];
+success [label="System: show explicit outcome message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> links [label="Yes"];
+links -> historyUI [label="Yes"];
+links -> stock [label="No"];
+stock -> stockUI [label="Yes"];
+stock -> eligibleUI [label="No"];
+historyUI -> mergeOptions;
+stockUI -> mergeOptions;
+eligibleUI -> mergeOptions;
+mergeOptions -> action;
+action -> cancel [label="No / already inactive"];
+cancel -> end;
+action -> recheck [label="Yes"];
+recheck -> still;
+still -> stale [label="No"];
+stale -> mergeOptions;
+still -> mutate [label="Yes"];
+mutate -> success;
+success -> end;
 }

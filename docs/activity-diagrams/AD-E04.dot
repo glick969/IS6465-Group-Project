@@ -1,0 +1,60 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-E04  Delete employee or disable sign-in\nFinal system: SQLite database; Admin role required";
+
+open [label="Admin: select Remove",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Employee exists?",fillcolor="#ffffff"];
+missing [label="System: show Employee not found; no change"];
+blocked [shape=diamond,label="Own record or the only
+active Admin?",fillcolor="#ffffff"];
+blockedUI [label="System: explain why; offer Cancel only"];
+history [shape=diamond,label="Any products, stock
+adjustments, or orders?",fillcolor="#ffffff"];
+disableUI [label="System: list the work history;
+offer Confirm disable sign-in"];
+deleteUI [label="System: show Confirm delete and the
+number of training records removed"];
+mergeOptions [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+action [shape=diamond,label="Admin confirms
+permitted action?",fillcolor="#ffffff"];
+cancel [label="System: keep employee; return to details"];
+recheck [label="System: start transaction; reload employee
+and recheck the rule"];
+still [shape=diamond,label="Action still allowed?",fillcolor="#ffffff"];
+stale [label="System: roll back; show current options"];
+which [shape=diamond,label="Action?",fillcolor="#ffffff"];
+del [label="System: delete training records, employee,
+and sign-in account; commit"];
+dis [label="System: set the sign-in Disabled; keep the
+employee and work history; commit"];
+success [label="System: show outcome message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> blocked [label="Yes"];
+blocked -> blockedUI [label="Yes"];
+blockedUI -> cancel;
+blocked -> history [label="No"];
+history -> disableUI [label="Yes"];
+history -> deleteUI [label="No"];
+disableUI -> mergeOptions;
+deleteUI -> mergeOptions;
+mergeOptions -> action;
+action -> cancel [label="No / already disabled"];
+cancel -> end;
+action -> recheck [label="Yes"];
+recheck -> still;
+still -> stale [label="No"];
+stale -> mergeOptions;
+still -> which [label="Yes"];
+which -> del [label="Delete"];
+which -> dis [label="Disable"];
+del -> success;
+dis -> success;
+success -> end;
+}

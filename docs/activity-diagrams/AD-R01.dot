@@ -1,0 +1,41 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-R01  View sales report\nFinal system: SQLite database; Admin role required; read only";
+
+open [label="Admin: open Admin; select Sales report",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+default [label="System: default period = last 12 months"];
+mergePeriod [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+calc [label="System: query Paid, Shipped, and Delivered orders
+with their lines (by order date) and returns
+(by return date) for the period"];
+totals [label="System: show net, gross, refunds, orders,
+pairs sold, and average order value"];
+monthly [label="System: show one row per month with a
+net-sales bar and a total row"];
+popular [label="System: join products and employees; rank by
+net pairs, then revenue; show top 5,
+bottom 5 active, and the full list"];
+next [shape=diamond,label="Admin action?",fillcolor="#ffffff"];
+preset [label="Admin: choose a quick period",fillcolor="#fff5e7"];
+dates [label="Admin: enter start and end dates;
+select Run report",fillcolor="#fff5e7"];
+valid [shape=diamond,label="Both dates valid and
+start <= end?",fillcolor="#ffffff"];
+err [label="System: show the date error; fall back
+to the last 12 months"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> default [label="Yes"];
+default -> mergePeriod -> calc -> totals -> monthly -> popular -> next;
+next -> preset [label="Quick period"];
+preset -> mergePeriod;
+next -> dates [label="Custom dates"];
+dates -> valid;
+valid -> mergePeriod [label="Yes"];
+valid -> err [label="No"];
+err -> default;
+next -> end [label="Done"];
+}

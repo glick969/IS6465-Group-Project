@@ -1,9 +1,113 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory raw material management midterm prototype"><title>Sign in | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><nav aria-label="Main navigation"><a href="../index.php">Home</a><a href="../products/index.php">Products</a><a href="../products/catalog.php">Customer catalog</a><a href="../materials/index.php">Raw materials</a><a href="../security/login.php" aria-current="page">Login</a></nav></header>
-<div class="demo-bar"><span class="dot"></span> MIDTERM PROTOTYPE <span class="demo-detail">Fictional data · No database or real authentication</span></div>
-<main id="main" tabindex="-1"><div class="login-layout"><section class="panel login-panel" aria-labelledby="login-title"><span class="eyebrow">UC-A01 / SIGN IN</span><h1 id="login-title">Sign in to the workshop</h1><p class="muted">Employees and administrators manage products and materials. Customers can browse the catalog.</p><div id="signed-in" class="notice success" role="status" hidden></div><form id="login-form" novalidate><div id="login-errors" class="notice error" role="alert" tabindex="-1" hidden></div><div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="120" aria-describedby="email-error"><span class="field-error" id="email-error"></span></div><div class="field"><label for="password">Password</label><div class="password-row"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" aria-describedby="password-error"><button type="button" id="toggle-password" aria-controls="password" aria-pressed="false">Show</button></div><span class="field-error" id="password-error"></span></div><div class="form-footer"><button class="primary" type="submit" id="login-submit">Sign in</button><a class="btn" href="../index.php">Cancel</a></div></form><p><small>Forgot your password? Contact a workshop administrator. Password reset is planned for the final system.</small></p></section><aside class="panel aside"><span class="eyebrow">DEMO ACCOUNTS · FICTIONAL</span><h2>Try a role</h2><p>These sample accounts exist only in this page’s script. Never enter a real email or password here.</p><table class="mini-table"><caption class="visually-hidden">Demonstration accounts</caption><thead><tr><th scope="col">Role</th><th scope="col">Email</th><th scope="col">Password</th></tr></thead><tbody><tr><td>Employee</td><td>employee@kittenfactory.test</td><td>Workshop-2026</td></tr><tr><td>Admin</td><td>admin@kittenfactory.test</td><td>Workshop-2026</td></tr><tr><td>Customer</td><td>customer@kittenfactory.test</td><td>Workshop-2026</td></tr></tbody></table><ul><li>A wrong email or password shows one general message, so the page does not reveal which accounts exist.</li><li>After 5 failed attempts the form pauses for 30 seconds.</li><li>The final system will check hashed passwords on the server with PHP sessions.</li></ul></aside></div></main>
-<footer><span>Kitten Factory <span class="muted">/ Login</span></span><span>IS 6465 · Member B contribution · 2026</span></footer>
-<noscript><p class="notice">JavaScript is required for the interactive demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>
-<script src="../assets/js/login.js" defer></script></body></html>
+<?php
+/**
+ * UC-A01 Login. Verifies a username or email and password against the users table.
+ * Security: CSRF token, input sanitization, prepared statements, password_verify(),
+ * generic error messages, attempt limits, and a new session ID after sign-in.
+ */
+declare(strict_types=1);
+require_once __DIR__ . '/../helper/layout.php';
+
+start_secure_session();
+$user = current_user();
+$next = safe_next($_POST['next'] ?? $_GET['next'] ?? null);
+$identifier = '';
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $identifier = clean_text($_POST['identifier'] ?? '', 120);
+    $password = $_POST['password'] ?? '';
+    $password = is_string($password) ? $password : '';
+
+    if (!csrf_valid()) {
+        $error = 'Your sign-in form expired. Please try again.';
+    } elseif ($identifier === '' || $password === '') {
+        $error = 'Enter your username or email and your password.';
+    } elseif (!preg_match('/^[A-Za-z0-9._@+-]+$/', $identifier) || strlen($password) > 128) {
+        $error = 'The username, email, or password is incorrect.';   // reject unexpected input without detail
+    } else {
+        $result = attempt_login($identifier, $password);
+        if ($result['ok']) {
+            login_user($result['user']);
+            redirect($next ?? role_home($result['user']['role']));
+        }
+        $error = $result['error'];
+    }
+}
+
+$notices = [
+    'login'     => 'Please sign in to continue.',
+    'timeout'   => 'Your session ended after 30 minutes without activity. Please sign in again.',
+    'loggedout' => 'You have been signed out.',
+];
+$reason = is_string($_GET['reason'] ?? null) ? $_GET['reason'] : '';
+
+page_start('Sign in', 'Login');
+?>
+<div class="login-layout">
+  <section class="panel login-panel" aria-labelledby="login-title">
+    <span class="eyebrow">UC-A01 / SIGN IN</span>
+    <h1 id="login-title">Sign in to the workshop</h1>
+    <p class="muted">Employees and administrators manage products and materials. Customers can browse the catalog.</p>
+
+    <?php if ($user): ?>
+      <div class="notice success" role="status">
+        Signed in as <strong><?= h($user['display_name']) ?></strong> (<?= h($user['role']) ?>).
+        <a href="<?= h(role_home($user['role'])) ?>">Continue</a>
+      </div>
+      <form method="post" action="<?= h(app_url('security/logout.php')) ?>">
+        <?= csrf_field() ?>
+        <button type="submit">Sign out</button>
+      </form>
+    <?php else: ?>
+      <?php if ($error === '' && isset($notices[$reason])): ?>
+        <div class="notice" role="status"><?= h($notices[$reason]) ?></div>
+      <?php endif; ?>
+      <form method="post" action="<?= h(app_url('security/login.php')) ?>" class="login-form" novalidate>
+        <?= csrf_field() ?>
+        <?php if ($next): ?><input type="hidden" name="next" value="<?= h($next) ?>"><?php endif; ?>
+        <?php if ($error !== ''): ?>
+          <div class="notice error" role="alert" id="login-error"><?= h($error) ?></div>
+        <?php endif; ?>
+        <div class="field">
+          <label for="identifier">Username or email</label>
+          <input id="identifier" name="identifier" type="text" autocomplete="username" required maxlength="120"
+                 value="<?= h($identifier) ?>" autofocus<?= $error !== '' ? ' aria-describedby="login-error"' : '' ?>>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-row">
+            <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+            <button type="button" id="toggle-password" aria-controls="password" aria-pressed="false" hidden>Show</button>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button class="primary" type="submit">Sign in</button>
+          <a class="btn" href="<?= h(app_url('index.php')) ?>">Cancel</a>
+        </div>
+      </form>
+      <p><small>Forgot your password? Contact a workshop administrator.</small></p>
+    <?php endif; ?>
+  </section>
+
+  <aside class="panel aside">
+    <span class="eyebrow">TEST ACCOUNTS · FICTIONAL</span>
+    <h2>Try a role</h2>
+    <p>These accounts exist only in the course database. Never enter a real email or password here.</p>
+    <table class="mini-table">
+      <caption class="visually-hidden">Test accounts</caption>
+      <thead><tr><th scope="col">Role</th><th scope="col">Username</th><th scope="col">Password</th></tr></thead>
+      <tbody>
+        <tr><td>Admin</td><td>bsmith</td><td>mysecret</td></tr>
+        <tr><td>Customer</td><td>pjones</td><td>acrobat</td></tr>
+        <tr><td>Employee</td><td>amorgan</td><td>Workshop-2026</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Passwords are stored only as <code>password_hash()</code> values and checked with <code>password_verify()</code>.</li>
+      <li>A wrong username or password shows one general message, so the page does not reveal which accounts exist.</li>
+      <li>After 5 failed attempts, sign-in pauses for 30 seconds.</li>
+      <li>Sessions end after 30 minutes without activity, or when you sign out.</li>
+    </ul>
+  </aside>
+</div>
+<?php page_end('Security', ['password-toggle.js']); ?>

@@ -1,6 +1,6 @@
 # Kitten Factory ERD and data dictionary
 
-Member B draft for joint review. Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The midterm has no database connection; this design is for the final submission.
+Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The implemented SQLite schema is `DB/schema.sql`; table names there are plural (for example `users`, `raw_materials`, `order_lines`).
 
 ## Relationships
 
@@ -82,13 +82,13 @@ Member B draft for joint review. Diagram: `DB/ERD.png` (editable source `DB/ERD.
 
 | Table | Columns |
 |---|---|
-| USER_ACCOUNT | user_id PK; email (unique, required); password_hash (from PHP `password_hash()`, never plain text); role ENUM('Customer','Employee','Admin'); status ENUM('Active','Disabled'); last_login DATETIME |
+| USER_ACCOUNT (`users` table) | user_id PK; username (unique, 3-40 letters, digits, `.`, `_`, `-`); email (unique, required); password_hash (from PHP `password_hash()`, never plain text); role ENUM('Customer','Employee','Admin'); status ENUM('Active','Disabled'); failed_attempts (resets after a successful sign-in); locked_until DATETIME (set after 5 failed attempts, for 30 seconds); last_login DATETIME; created_at DATETIME |
 | CUSTOMER | customer_id PK; user_id FK (unique); first_name; last_name; street; city; state; zip; phone |
 | EMPLOYEE | employee_id PK; user_id FK (unique); first_name; last_name; position; hire_date |
 | EMPLOYEE_TRAINING | training_id PK; employee_id FK; training_name; completed_date |
 | ORDERS | order_id PK; customer_id FK; employee_id FK (nullable); order_date; status ENUM('Pending','Paid','Shipped','Delivered','Cancelled') |
 | ORDER_LINE | line_id PK; order_id FK; product_id FK; quantity (> 0 pairs); unit_price (copied from selling_price at time of sale) |
-| PAYMENT | payment_id PK; order_id FK; payment_date; amount; method; card_last4 |
+| PAYMENT | payment_id PK; order_id FK; payment_date; amount (> 0); method ENUM('Credit card','Debit card','Gift card'); card_last4 (exactly 4 digits, or NULL) |
 | SHIPMENT | shipment_id PK; order_id FK (unique); ship_date; delivery_date; shipping_cost; tracking_number |
 | RETURN_ITEM | return_id PK; line_id FK; return_date; quantity (pairs); reason; refund_amount |
 

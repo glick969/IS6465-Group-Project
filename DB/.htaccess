@@ -1,0 +1,4 @@
+# Block the database file, SQL scripts, and the init script. Diagrams and the data dictionary stay viewable.
+<FilesMatch "\.(sqlite|sqlite-journal|sql|php)$">
+    Require all denied
+</FilesMatch>

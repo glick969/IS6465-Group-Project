@@ -1,8 +1,9 @@
+<?php require_once __DIR__ . '/../helper/auth.php'; require_role(KF_STAFF); ?>
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory ski product management midterm prototype"><title>Product details | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
 <body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><nav aria-label="Main navigation"><a href="../index.php">Home</a><a href="../products/index.php" aria-current="page">Products</a><a href="../products/catalog.php">Customer catalog</a><a href="../materials/index.php">Raw materials</a><a href="../security/login.php">Login</a></nav></header>
-<div class="demo-bar"><span class="dot"></span> MIDTERM PROTOTYPE <span class="demo-detail">Fictional data · No database or real authentication</span></div>
+<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><?= site_nav('Products') ?></header>
+<div class="demo-bar"><span class="dot"></span> COURSE PROJECT <span class="demo-detail">Fictional data · This page still uses temporary browser data until it is connected to the database</span></div>
 <main id="main" tabindex="-1"><div class="breadcrumbs"><a href="index.php">Products</a> / Product details</div><div id="feedback" class="notice success" role="status"></div><div id="page-error" class="notice error" role="alert" hidden></div><div id="detail-content" hidden></div></main>
 <footer><span>Kitten Factory <span class="muted">/ Product Management</span></span><span>IS 6465 · Member A contribution · 2026</span></footer>
 <noscript><p class="notice">JavaScript is required for the interactive product demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>

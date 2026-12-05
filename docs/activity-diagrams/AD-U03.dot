@@ -1,0 +1,49 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-U03  Update user account\nFinal system: SQLite database; Admin role required";
+
+open [label="Admin: select Edit for an account",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Account exists?",fillcolor="#ffffff"];
+missing [label="System: show User not found"];
+form [label="System: prefill account; show linked profile
+and the account safeguards"];
+mergeEdit [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+edit [label="Admin: change details, role, or status;
+optionally new password or clear failed sign-ins",fillcolor="#fff5e7"];
+action [shape=diamond,label="Admin action?",fillcolor="#ffffff"];
+cancel [label="System: return to details unchanged"];
+valid [shape=diamond,label="Formats valid, username
+and email unique?",fillcolor="#ffffff"];
+safe [shape=diamond,label="Safeguards pass?
+not own role or status, an active
+Admin remains, role fits profile",fillcolor="#ffffff"];
+pw [shape=diamond,label="Password blank, or valid
+and confirmed?",fillcolor="#ffffff"];
+errors [label="System: explain the rule broken;
+keep entries except passwords"];
+save [label="System: update the same user ID; hash any
+new password; reset failed sign-ins if ticked"];
+success [label="System: show details and saved message;
+a disabled user is signed out on next request"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> form [label="Yes"];
+form -> mergeEdit -> edit -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> valid [label="Save account"];
+valid -> errors [label="No"];
+valid -> safe [label="Yes"];
+safe -> errors [label="No"];
+safe -> pw [label="Yes"];
+pw -> errors [label="No"];
+pw -> save [label="Yes"];
+errors -> mergeEdit;
+save -> success -> end;
+}

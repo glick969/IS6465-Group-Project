@@ -2,3 +2,8 @@
 *.log
 .env
 work/
+
+# Local SQLite database: rebuilt automatically from DB/schema.sql and DB/seed.sql
+DB/kitten_factory.sqlite
+DB/*.sqlite-journal
+DB/*.building-*

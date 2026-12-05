@@ -1,9 +1,92 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory raw material management midterm prototype"><title>Raw material management | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><nav aria-label="Main navigation"><a href="../index.php">Home</a><a href="../products/index.php">Products</a><a href="../products/catalog.php">Customer catalog</a><a href="../materials/index.php" aria-current="page">Raw materials</a><a href="../security/login.php">Login</a></nav></header>
-<div class="demo-bar"><span class="dot"></span> MIDTERM PROTOTYPE <span class="demo-detail">Fictional data · No database or real authentication</span></div>
-<main id="main" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">WORKSHOP / EMPLOYEE DEMONSTRATION</span><h1>Raw material management</h1><p>Production inputs, costs, and stock levels. Low-stock items need reordering.</p></div><a class="btn primary" href="create.php">+ Add material</a></div><div id="feedback" role="status" aria-live="polite" class="notice success"></div><div class="metrics"><div class="metric"><b id="total">—</b><span>Total material records</span></div><div class="metric"><b id="low-count">—</b><span>Active materials at or below reorder level</span></div><div class="metric"><b id="value">—</b><span>Stock value · active materials</span></div></div><form id="filters" class="toolbar" role="search" aria-label="Search raw materials"><div class="field search"><label for="search">Search by name or ID</label><input id="search" type="search" placeholder="e.g. Carbon or M2001"></div><div class="field"><label for="stock">Stock level</label><select id="stock"><option value="">All stock levels</option><option value="low">Low stock only</option><option value="ok">Above reorder level</option></select></div><div class="field"><label for="status">Status</label><select id="status"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select></div><button type="reset">Clear filters</button></form><p id="result-count" class="muted" role="status"></p><div class="table-wrap"><table><caption>Raw material records · internal employee view</caption><thead><tr><th scope="col">Material</th><th scope="col">Unit</th><th scope="col">Unit cost</th><th scope="col">On hand</th><th scope="col">Reorder level</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="material-rows"></tbody></table><div id="empty" class="empty" hidden><h2>No matching materials</h2><p>Try another name, stock level, or status.</p><button id="clear-empty">Clear filters</button></div></div><p class="muted"><small>Demo edits last for this browser tab. <button class="link-button" id="reset-demo">Reset sample data</button></small></p><dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Reset sample data?</h2><p>This replaces all temporary raw material edits and stock adjustments in this tab with the original fictional records.</p><div class="dialog-actions"><button id="cancel-reset" autofocus>Keep my edits</button><button class="danger" id="confirm-reset">Reset data</button></div></dialog></main>
-<footer><span>Kitten Factory <span class="muted">/ Raw Material Management</span></span><span>IS 6465 · Member B contribution · 2026</span></footer>
-<noscript><p class="notice">JavaScript is required for the interactive demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>
-<script src="../assets/js/fixtures.js" defer></script><script src="../assets/js/material-fixtures.js" defer></script><script src="../assets/js/materials.js" defer></script></body></html>
+<?php
+/** UC-M02 Read raw materials: search, filter, low-stock indicators, and summary counts. */
+declare(strict_types=1);
+require_once __DIR__ . '/../helper/materials.php';
+require_once __DIR__ . '/../helper/layout.php';
+require_role(KF_STAFF);
+
+$q      = clean_text($_GET['q'] ?? '', 80);
+$stock  = in_array($_GET['stock'] ?? '', ['low', 'ok'], true) ? $_GET['stock'] : '';
+$status = in_array($_GET['status'] ?? '', ['Active', 'Inactive'], true) ? $_GET['status'] : '';
+
+$where = [];
+$args = [];
+if ($q !== '') {
+    $where[] = "(m.material_name LIKE ? ESCAPE '\\' OR ('M' || m.material_id) LIKE ? ESCAPE '\\')";
+    $args[] = like_pattern($q);
+    $args[] = like_pattern($q);
+}
+if ($stock === 'low') {
+    $where[] = "m.status = 'Active' AND m.quantity_on_hand <= m.reorder_level";
+} elseif ($stock === 'ok') {
+    $where[] = "NOT (m.status = 'Active' AND m.quantity_on_hand <= m.reorder_level)";
+}
+if ($status !== '') {
+    $where[] = 'm.status = ?';
+    $args[] = $status;
+}
+$sql = 'SELECT m.* FROM raw_materials m' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY m.material_name';
+$stmt = db()->prepare($sql);
+$stmt->execute($args);
+$rows = $stmt->fetchAll();
+
+$summary = db()->query(
+    "SELECT COUNT(*) AS total,
+            SUM(CASE WHEN status = 'Active' AND quantity_on_hand <= reorder_level THEN 1 ELSE 0 END) AS low,
+            SUM(CASE WHEN status = 'Active' THEN quantity_on_hand * unit_cost ELSE 0 END) AS value
+       FROM raw_materials"
+)->fetch();
+$filtered = $q !== '' || $stock !== '' || $status !== '';
+
+page_start('Raw material management', 'Raw materials');
+?>
+<div class="page-heading">
+  <div><span class="eyebrow">UC-M02 / WORKSHOP</span><h1>Raw material management</h1>
+    <p>Production inputs, costs, and stock levels. Low-stock items need reordering.</p></div>
+  <a class="btn primary" href="create.php">+ Add material</a>
+</div>
+<?= flash_html() ?>
+<div class="metrics">
+  <div class="metric"><b><?= (int) $summary['total'] ?></b><span>Total material records</span></div>
+  <div class="metric"><b><?= (int) $summary['low'] ?></b><span>Active materials at or below reorder level</span></div>
+  <div class="metric"><b><?= money($summary['value']) ?></b><span>Stock value · active materials</span></div>
+</div>
+<form class="toolbar" method="get" role="search" aria-label="Search raw materials">
+  <div class="field search"><label for="q">Search by name or ID</label>
+    <input id="q" name="q" type="search" value="<?= h($q) ?>" placeholder="e.g. Carbon or M2001"></div>
+  <div class="field"><label for="stock">Stock level</label>
+    <select id="stock" name="stock"><?= options_html(['low' => 'Low stock only', 'ok' => 'Above reorder level'], $stock, 'All stock levels') ?></select></div>
+  <div class="field"><label for="status">Status</label>
+    <select id="status" name="status"><?= options_html(['Active', 'Inactive'], $status, 'All statuses') ?></select></div>
+  <button type="submit" class="primary">Apply</button>
+  <?php if ($filtered): ?><a class="btn" href="index.php">Clear filters</a><?php endif; ?>
+</form>
+<p class="muted" role="status"><?= count($rows) ?> of <?= (int) $summary['total'] ?> material records</p>
+<div class="table-wrap">
+  <table>
+    <caption>Raw material records · internal staff view</caption>
+    <thead><tr><th scope="col">Material</th><th scope="col">Unit</th><th scope="col">Unit cost</th><th scope="col">On hand</th>
+      <th scope="col">Reorder level</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+    <tbody>
+    <?php foreach ($rows as $m): $id = (int) $m['material_id']; ?>
+      <tr>
+        <td><strong><?= h($m['material_name']) ?></strong><small><?= material_code($id) ?></small></td>
+        <td><?= h($m['unit_of_measure']) ?></td>
+        <td><?= money($m['unit_cost']) ?></td>
+        <td><?= qty($m['quantity_on_hand']) ?> <?= h($m['unit_of_measure']) ?><?= low_badge($m) ?></td>
+        <td><?= qty($m['reorder_level']) ?> <?= h($m['unit_of_measure']) ?></td>
+        <td><?= status_badge($m['status']) ?></td>
+        <td><div class="row-actions">
+          <a href="view.php?id=<?= $id ?>">View<span class="visually-hidden"> <?= h($m['material_name']) ?></span></a>
+          <a href="edit.php?id=<?= $id ?>">Edit<span class="visually-hidden"> <?= h($m['material_name']) ?></span></a>
+          <a href="delete.php?id=<?= $id ?>">Remove<span class="visually-hidden"> <?= h($m['material_name']) ?></span></a>
+        </div></td>
+      </tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table>
+  <?php if (!$rows): ?>
+    <div class="empty"><h2>No matching materials</h2><p>Try another name, stock level, or status.</p><a class="btn" href="index.php">Clear filters</a></div>
+  <?php endif; ?>
+</div>
+<?php page_end('Raw Material Management'); ?>

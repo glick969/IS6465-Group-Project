@@ -1,0 +1,46 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-E01  Create employee\nFinal system: SQLite database; Admin role required";
+
+open [label="Admin: open Employees; select Add employee",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+form [label="System: show employee and sign-in fields;
+hire date defaults to today"];
+mergeEntry [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+entry [label="Admin: enter name, position, hire date, username,
+work email, role, and password twice",fillcolor="#fff5e7"];
+action [shape=diamond,label="Admin action?",fillcolor="#ffffff"];
+cancel [label="System: return to Employees; nothing saved"];
+validE [shape=diamond,label="Names, position, and
+hire date valid?",fillcolor="#ffffff"];
+validU [shape=diamond,label="Username and email valid and
+unique; role Admin or Employee;
+password rules met?",fillcolor="#ffffff"];
+errors [label="System: field errors for both parts;
+keep entries except passwords"];
+save [label="System: in one transaction, insert the account
+(hashed password), then the employee"];
+stored [shape=diamond,label="Transaction commits?",fillcolor="#ffffff"];
+failure [label="System: roll back both; explain; keep entries"];
+success [label="System: show the employee with a message
+naming the new ID and username"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> form [label="Yes"];
+form -> mergeEntry -> entry -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> validE [label="Add employee"];
+validE -> errors [label="No"];
+validE -> validU [label="Yes"];
+validU -> errors [label="No"];
+validU -> save [label="Yes"];
+errors -> mergeEntry;
+save -> stored;
+stored -> success [label="Yes"];
+success -> end;
+stored -> failure [label="No"];
+failure -> mergeEntry;
+}

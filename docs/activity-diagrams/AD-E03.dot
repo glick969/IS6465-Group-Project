@@ -1,0 +1,47 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-E03  Update employee\nFinal system: SQLite database; Admin role required";
+
+open [label="Admin: select Edit or add training",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Employee exists?",fillcolor="#ffffff"];
+missing [label="System: show Employee not found"];
+form [label="System: prefill details; show training form
+and a link to the sign-in account"];
+mergeEdit [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+edit [label="Admin: revise details, or enter a
+training name and completion date",fillcolor="#fff5e7"];
+action [shape=diamond,label="Admin action?",fillcolor="#ffffff"];
+cancel [label="System: return to details unchanged"];
+validD [shape=diamond,label="Names and position given;
+hire date not in the future?",fillcolor="#ffffff"];
+validT [shape=diamond,label="Training named; completed between
+the hire date and today?",fillcolor="#ffffff"];
+errors [label="System: specific errors; keep entries"];
+saveD [label="System: update details under the same ID"];
+saveT [label="System: insert the training record"];
+mergeSave [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+success [label="System: show employee, training records,
+and saved message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> form [label="Yes"];
+form -> mergeEdit -> edit -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> validD [label="Save details"];
+validD -> errors [label="No"];
+validD -> saveD [label="Yes"];
+action -> validT [label="Add training"];
+validT -> errors [label="No"];
+validT -> saveT [label="Yes"];
+errors -> mergeEdit;
+saveD -> mergeSave;
+saveT -> mergeSave;
+mergeSave -> success -> end;
+}

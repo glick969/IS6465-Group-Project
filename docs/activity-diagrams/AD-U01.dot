@@ -1,0 +1,42 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-U01  Create user account\nFinal system: SQLite database; Admin role required";
+
+open [label="Admin: open Users; select Add user",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+form [label="System: show account form and role descriptions"];
+mergeEntry [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+entry [label="Admin: enter username, email, role, status,
+password, and confirmation",fillcolor="#fff5e7"];
+action [shape=diamond,label="Admin action?",fillcolor="#ffffff"];
+cancel [label="System: return to Users; nothing saved"];
+valid [shape=diamond,label="Formats valid and
+form token valid?",fillcolor="#ffffff"];
+unique [shape=diamond,label="Username and email
+unique?",fillcolor="#ffffff"];
+pw [shape=diamond,label="Password 8-128 chars, not the
+username, and confirmed?",fillcolor="#ffffff"];
+errors [label="System: field errors; keep entries
+except the passwords"];
+save [label="System: hash the password;
+insert the account"];
+success [label="System: show account details
+and created message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> form [label="Yes"];
+form -> mergeEntry -> entry -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> valid [label="Create account"];
+valid -> errors [label="No"];
+valid -> unique [label="Yes"];
+unique -> errors [label="No"];
+unique -> pw [label="Yes"];
+pw -> errors [label="No"];
+pw -> save [label="Yes"];
+errors -> mergeEntry;
+save -> success -> end;
+}
