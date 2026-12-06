@@ -1,10 +1,6 @@
 # Team Scope and Artifact Traceability
 
-<<<<<<< HEAD
-The midterm contained two CRUD sets: Product Management and Raw Material Management. The final project adds User Management and Employees as CRUD sets and the Sales Report as an interactive use case. Pages are PHP backed by the SQLite database in DB/, with server-side login and role checks. The raw material use cases, diagrams, and wireframes were revised for the database version: stock changes are recorded under the signed-in employee, and data are saved permanently.
-=======
-The midterm contains two CRUD sets: Product Management and Raw Material Management. Login and home are included as the required basic pages. The front-end implementation uses HTML/CSS saved as PHP pages, supplemented by browser JavaScript and fictional temporary data. Database integration is excluded.
->>>>>>> 45a02a37dac06c71aee4ae4df83edb284cd40e95
+The midterm contained two CRUD sets: Product Management and Raw Material Management. The final project adds User Management, Employees, and Customers as CRUD sets and the Sales Report and Cart/Checkout as interactive use cases. Pages are PHP backed by the SQLite database in DB/, with server-side login and role checks. The raw material use cases, diagrams, and wireframes were revised for the database version: stock changes are recorded under the signed-in employee, and data are saved permanently.
 
 | Use case | Use case document | Activity diagram | Wireframes | Page |
 |---|---|---|---|---|
@@ -16,7 +12,6 @@ The midterm contains two CRUD sets: Product Management and Raw Material Manageme
 | UC-M02 Read Raw Materials | UC-M02_Read_Raw_Materials.docx | AD-M02 | WF-M02, WF-M02D | materials/index.php, view.php |
 | UC-M03 Update Raw Material | UC-M03_Update_Raw_Material.docx | AD-M03 | WF-M03, WF-M03A | materials/edit.php |
 | UC-M04 Delete or Inactivate Raw Material | UC-M04_Delete_or_Inactivate_Raw_Material.docx | AD-M04 | WF-M04, WF-M04H, WF-M04S | materials/delete.php |
-<<<<<<< HEAD
 | UC-U01 Create User Account | UC-U01_Create_User_Account.docx | AD-U01 | WF-U01, WF-U01E | admin/users/create.php |
 | UC-U02 Read User Accounts | UC-U02_Read_User_Accounts.docx | AD-U02 | WF-U02, WF-U02D | admin/users/index.php, view.php |
 | UC-U03 Update User Account | UC-U03_Update_User_Account.docx | AD-U03 | WF-U03; WF-U01E validation pattern | admin/users/edit.php |
@@ -26,17 +21,16 @@ The midterm contains two CRUD sets: Product Management and Raw Material Manageme
 | UC-E03 Update Employee | UC-E03_Update_Employee.docx | AD-E03 | WF-E03 | employees/edit.php |
 | UC-E04 Delete Employee or Disable Sign-in | UC-E04_Delete_Employee_or_Disable_Sign-in.docx | AD-E04 | WF-E04, WF-E04H | employees/delete.php |
 | UC-R01 View Sales Report (interactive) | UC-R01_View_Sales_Report.docx | AD-R01 | WF-R01, WF-R01E | admin/sales-report.php |
+| UC-C01–C04 Customer CRUD | [Final design](Qingtian_Final_Design.md) | Customer activity flow | Customer directory and form | customers/ |
+| UC-S01 Cart and checkout | [Final design](Qingtian_Final_Design.md) | Checkout activity flow | Cart and receipt | shop/ |
 | UC-A01 Login supporting model | Supporting model and login wireframe | Not a CRUD set | WF-A01 | security/login.php |
-=======
-| UC-A01 Login supporting model | Supporting model and login wireframe | Not part of the two CRUD design sets | WF-A01 | security/login.php |
->>>>>>> 45a02a37dac06c71aee4ae4df83edb284cd40e95
 | Home navigation | Ordinary home page, not a data use case | Not applicable | Not required as a CRUD use case | index.php |
 
 Use case documents are in docs/use-cases; diagram sources and images are in docs/activity-diagrams and docs/wireframes. The visual index is docs/design-atlas.html.
 
 ## Shared data design
 
-DB/ERD.svg and DB/data-dictionary.md describe the proposed database. Product has one responsible employee. Products and materials are many-to-many through PRODUCT_MATERIAL, with a unique product/material pair and positive quantity per manufactured pair. Inventory adjustments link each stock change to a material and employee. ORDER_LINE retains the selling price at the time of sale. These relationships are design artifacts, not live database operations in the midterm.
+DB/ERD.svg and DB/data-dictionary.md describe the proposed database. Product has one responsible employee. Products and materials are many-to-many through PRODUCT_MATERIAL, with a unique product/material pair and positive quantity per manufactured pair. Inventory adjustments link each stock change to a material and employee. ORDER_LINE retains the selling price at the time of sale. Checkout uses the existing product, customer, order, order line and payment relationships.
 
 ## Rule checks and boundaries
 
@@ -44,4 +38,4 @@ DB/ERD.svg and DB/data-dictionary.md describe the proposed database. Product has
 - Raw materials with any adjustment history are retained and inactivated. The revised code and UC-M04 count initial counts and corrections as history.
 - A material unit is locked when stock, adjustment history, or product links exist. The save handler retains the stored unit.
 - The current verification record distinguishes isolated rule checks from historical browser checks and outstanding team testing.
-- Real authorization, database persistence, historical transaction-price verification, and automatic production/material consumption remain later work.
+- Checkout updates finished stock. Automatic raw material consumption is outside checkout scope.

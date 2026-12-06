@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 342" role="img" aria-labelledby="title desc">
+  <title id="title">Final customer and checkout wireframes</title>
+  <desc id="desc">Three screen layouts showing the customer directory, shopping cart, and checkout confirmation.</desc>
+  <style>
+    text { font: 13px sans-serif; fill: #183b34; }
+    .title { font-weight: bold; font-size: 19px; }
+    .label { font-size: 11px; }
+    .screen { fill: #f6f5ef; stroke: #607067; }
+    .section { fill: #fff; stroke: #8da194; }
+    .button { fill: #dbe9de; stroke: #607067; }
+  </style>
+  <rect class="screen" x="12" y="12" width="280" height="313" rx="10"/>
+  <rect class="screen" x="310" y="12" width="280" height="313" rx="10"/>
+  <rect class="screen" x="608" y="12" width="280" height="313" rx="10"/>
+  <text class="title" x="28" y="48">Customers</text>
+  <rect class="section" x="28" y="70" width="142" height="29" rx="4"/>
+  <text class="label" x="37" y="88">Search by name or username</text>
+  <rect class="button" x="179" y="70" width="97" height="29" rx="4"/>
+  <text x="190" y="89">Add customer</text>
+  <rect class="section" x="28" y="118" width="248" height="143" rx="4"/>
+  <text class="label" x="36" y="141">Name</text><text class="label" x="111" y="141">Username</text>
+  <text class="label" x="180" y="141">Location / Actions</text>
+  <path stroke="#8da194" d="M28 154h248 M28 194h248 M28 230h248"/>
+  <text class="label" x="37" y="177">Saved customer</text><text class="label" x="180" y="177">View · Edit · Remove</text>
+  <text class="title" x="326" y="48">Shopping cart</text>
+  <rect class="section" x="326" y="70" width="248" height="118" rx="4"/>
+  <text class="label" x="338" y="94">Product / Unit price</text><text class="label" x="462" y="94">Quantity / Subtotal</text>
+  <path stroke="#8da194" d="M326 105h248"/>
+  <text x="338" y="131">Touring ski</text><text x="480" y="131">2 pairs</text>
+  <text class="label" x="431" y="164">Update · Remove</text>
+  <text x="338" y="215">Total</text><text x="519" y="215">$260</text>
+  <rect class="button" x="326" y="236" width="125" height="32" rx="4"/>
+  <text x="336" y="257">Review checkout</text>
+  <text class="label" x="326" y="295">Continue shopping</text>
+  <text class="title" x="624" y="48">Review checkout</text>
+  <rect class="section" x="624" y="70" width="248" height="114" rx="4"/>
+  <text x="637" y="99">Touring ski × 2</text><text x="814" y="99">$260</text>
+  <path stroke="#8da194" d="M624 118h248"/>
+  <text x="637" y="151">Total</text><text x="814" y="151">$260</text>
+  <text class="label" x="624" y="212">Simulated payment only</text>
+  <rect class="button" x="624" y="236" width="130" height="32" rx="4"/>
+  <text x="634" y="257">Place demo order</text>
+  <text class="label" x="624" y="295">Back to cart</text>
+</svg>

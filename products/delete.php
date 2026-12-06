@@ -1,11 +1,50 @@
-<?php require_once __DIR__ . '/../helper/auth.php'; require_role(KF_STAFF); ?>
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory ski product management midterm prototype"><title>Remove product | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><?= site_nav('Products') ?></header>
-<div class="demo-bar"><span class="dot"></span> COURSE PROJECT <span class="demo-detail">Fictional data · This page still uses temporary browser data until it is connected to the database</span></div>
-<main id="main" tabindex="-1"><div class="breadcrumbs"><a href="index.php">Products</a> / Remove product</div><div class="page-heading"><div><span class="eyebrow">UC-P04 / EMPLOYEE DEMONSTRATION</span><h1>Remove product</h1><p>Check the product and its dependencies before making a change.</p></div></div><div id="page-error" class="notice error" role="alert" hidden></div><section class="panel" id="remove-content" hidden></section></main>
-<footer><span>Kitten Factory <span class="muted">/ Product Management</span></span><span>IS 6465 · Member A contribution · 2026</span></footer>
-<noscript><p class="notice">JavaScript is required for the interactive product demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>
-<script src="../assets/js/fixtures.js" defer></script>
-<script src="../assets/js/products.js" defer></script></body></html>
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../helper/products.php';
+require_role(KF_STAFF);
+$id = id_param() ?? 0;
+$product = product_find($id);
+if (!$product) {
+    flash('Product not found.', 'error');
+    redirect(app_url('products/index.php'));
+}
+$linked = $product['has_orders'] || $product['has_materials'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if (!csrf_valid()) {
+        flash('Your form session expired. Please try again.', 'error');
+    } elseif ($action === 'delete') {
+        $stmt = db()->prepare('DELETE FROM products WHERE product_id = ?
+            AND NOT EXISTS (SELECT 1 FROM order_lines WHERE product_id = products.product_id)
+            AND NOT EXISTS (SELECT 1 FROM product_materials WHERE product_id = products.product_id)');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() === 1) {
+            flash('Product deleted.');
+            redirect(app_url('products/index.php'));
+        }
+        flash('The product could not be deleted. Review its current dependencies.', 'error');
+    } elseif ($action === 'inactivate' && $linked) {
+        db()->prepare("UPDATE products SET status = 'Inactive' WHERE product_id = ?")->execute([$id]);
+        flash('Product marked inactive. Its history was retained.');
+        redirect(app_url('products/view.php?id=' . $id));
+    }
+    redirect(app_url('products/delete.php?id=' . $id));
+}
+page_start('Remove product', 'Products');
+?>
+<div class="breadcrumbs"><a href="index.php">Products</a> / Remove product</div>
+<h1>Remove <?= h($product['product_name']) ?></h1>
+<?= flash_html() ?>
+<?php if ($linked): ?>
+<p class="notice warn">This product has <?= $product['has_orders'] ? 'order history' : 'material requirements' ?>. Inactivation hides it from the catalog and preserves its records.</p>
+<?php else: ?>
+<p>This product has no order history or material requirements. Deletion is permanent.</p>
+<?php endif ?>
+<form method="post">
+  <?= csrf_field() ?>
+  <?php if (!$linked || $product['status'] !== 'Inactive'): ?>
+    <button class="danger" name="action" value="<?= $linked ? 'inactivate' : 'delete' ?>"><?= $linked ? 'Confirm mark inactive' : 'Confirm delete' ?></button>
+  <?php endif ?>
+  <a href="view.php?id=<?= $id ?>">Return to product</a>
+</form>
+<?php page_end('Product Management'); ?>

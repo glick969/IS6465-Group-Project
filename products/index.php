@@ -1,12 +1,35 @@
-<?php require_once __DIR__ . '/../helper/auth.php'; require_role(KF_STAFF); ?>
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory ski product management midterm prototype"><title>Product management | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><?= site_nav('Products') ?></header>
-<div class="demo-bar"><span class="dot"></span> COURSE PROJECT <span class="demo-detail">Fictional data · This page still uses temporary browser data until it is connected to the database</span></div>
-<main id="main" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">WORKSHOP / EMPLOYEE DEMONSTRATION</span><h1>Product management</h1><p>Specifications, pricing, and finished stock. Quantities are measured in pairs.</p></div><a class="btn primary" href="create.php">+ Add product</a></div><div id="feedback" role="status" aria-live="polite" class="notice success"></div><div class="metrics"><div class="metric"><b id="total">—</b><span>Total product records</span></div><div class="metric"><b id="active-count">—</b><span>Active products</span></div><div class="metric"><b id="pairs">—</b><span>Finished pairs · all records</span></div></div>
-<form id="filters" class="toolbar" role="search" aria-label="Search products"><div class="field search"><label for="search">Search by name or ID</label><input id="search" type="search" placeholder="e.g. Powder 180 or P1001"></div><div class="field"><label for="type">Ski type</label><select id="type"><option value="">All types</option><option>Park</option><option>Powder</option><option>Touring</option></select></div><div class="field"><label for="status">Status</label><select id="status"><option value="">All statuses</option><option>Active</option><option>Inactive</option></select></div><button type="reset">Clear filters</button></form><p id="result-count" class="muted" role="status"></p><div class="table-wrap"><table><caption>Product records · internal employee view</caption><thead><tr><th scope="col">Product</th><th scope="col">Specifications</th><th scope="col">Selling price</th><th scope="col">Mfg. cost</th><th scope="col">Stock</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="product-rows"></tbody></table><div id="empty" class="empty" hidden><h2>No matching products</h2><p>Try another name, ski type, or status.</p><button id="clear-empty">Clear filters</button></div></div><p class="muted"><small>Demo edits last for this browser tab. <button class="link-button" id="reset-demo">Reset sample data</button></small></p><dialog id="reset-dialog" aria-labelledby="reset-title"><h2 id="reset-title">Reset sample data?</h2><p>This replaces all temporary product edits in this tab with the original fictional records.</p><div class="dialog-actions"><button id="cancel-reset" autofocus>Keep my edits</button><button class="danger" id="confirm-reset">Reset data</button></div></dialog></main>
-<footer><span>Kitten Factory <span class="muted">/ Product Management</span></span><span>IS 6465 · Member A contribution · 2026</span></footer>
-<noscript><p class="notice">JavaScript is required for the interactive product demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>
-<script src="../assets/js/fixtures.js" defer></script>
-<script src="../assets/js/products.js" defer></script></body></html>
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../helper/products.php';
+require_role(KF_STAFF);
+
+$search = clean_text($_GET['q'] ?? null, 80);
+$type = clean_text($_GET['type'] ?? null, 20);
+$status = clean_text($_GET['status'] ?? null, 20);
+$stmt = db()->prepare(
+    "SELECT * FROM products
+      WHERE (product_name LIKE ? ESCAPE '\\' OR ('P' || product_id) LIKE ? ESCAPE '\\')
+        AND (? = '' OR ski_type = ?) AND (? = '' OR status = ?)
+      ORDER BY product_id"
+);
+$stmt->execute([like_pattern($search), like_pattern($search), $type, $type, $status, $status]);
+$products = $stmt->fetchAll();
+page_start('Products', 'Products');
+?>
+<div class="page-heading"><div><h1>Products</h1><p>Manage ski specifications, prices, and finished stock.</p></div><a class="btn primary" href="create.php">Add product</a></div>
+<?= flash_html() ?>
+<form method="get" class="toolbar">
+  <label class="field">Search by name or ID <input name="q" value="<?= h($search) ?>"></label>
+  <label class="field">Ski type <select name="type"><?= options_html(SKI_TYPES, $type, 'All types') ?></select></label>
+  <label class="field">Status <select name="status"><?= options_html(PRODUCT_STATUSES, $status, 'All statuses') ?></select></label>
+  <button>Filter</button><a href="index.php">Clear</a>
+</form>
+<div class="table-wrap"><table><caption><?= count($products) ?> products</caption><thead><tr><th>Product</th><th>Specifications</th><th>Selling price</th><th>Manufacturing cost</th><th>Pairs</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+<?php foreach ($products as $p): ?>
+<tr><td><?= h(product_code($p['product_id'])) ?> · <?= h($p['product_name']) ?></td>
+<td><?= h($p['ski_type']) ?> · <?= (int) $p['size_cm'] ?> cm · <?= h($p['construction_makeup']) ?></td>
+<td><?= money($p['selling_price']) ?></td><td><?= money($p['manufacturing_cost']) ?></td><td><?= (int) $p['finished_quantity'] ?></td>
+<td><?= status_badge($p['status']) ?></td><td><a href="view.php?id=<?= (int) $p['product_id'] ?>">View</a> · <a href="edit.php?id=<?= (int) $p['product_id'] ?>">Edit</a> · <a href="delete.php?id=<?= (int) $p['product_id'] ?>">Remove</a></td></tr>
+<?php endforeach ?>
+</tbody></table></div>
+<?php page_end('Product Management'); ?>

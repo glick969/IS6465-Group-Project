@@ -226,6 +226,10 @@ function site_nav(string $current = ''): string
         array_splice($links, 1, 0, [['Products', 'products/index.php']]);
         $links[] = ['Raw materials', 'materials/index.php'];
         $links[] = ['Employees', 'employees/index.php'];
+        $links[] = ['Customers', 'customers/index.php'];
+    }
+    if ($user && $user['role'] === 'Customer' && $user['customer_id']) {
+        $links[] = ['Cart', 'shop/cart.php'];
     }
     if ($user && $user['role'] === 'Admin') {
         $links[] = ['Admin', 'admin/index.php'];

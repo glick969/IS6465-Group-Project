@@ -1,11 +1,34 @@
-<?php require_once __DIR__ . '/../helper/auth.php'; start_secure_session(); ?>
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory ski product management midterm prototype"><title>Customer catalog | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><?= site_nav('Customer catalog') ?></header>
-<div class="demo-bar"><span class="dot"></span> COURSE PROJECT <span class="demo-detail">Fictional data · This page still uses temporary browser data until it is connected to the database</span></div>
-<main id="main" tabindex="-1"><div class="page-heading"><div><span class="eyebrow">CUSTOMER VIEW / UC-P02</span><h1>Find your next pair.</h1><p>Carbon skis for park days, deep snow, and the climb beyond.</p></div><a class="btn" href="../index.php">Back to home</a></div><p class="notice">Customer interface preview. Only active products, public specifications, selling prices, and availability are shown.</p><form id="catalog-filters" class="toolbar" role="search" aria-label="Filter customer catalog"><div class="field search"><label for="catalog-search">Search products</label><input id="catalog-search" type="search" placeholder="Product name or size"></div><div class="field"><label for="catalog-type">Ski type</label><select id="catalog-type"><option value="">All types</option><option>Park</option><option>Powder</option><option>Touring</option></select></div><button type="reset">Clear filters</button></form><p id="catalog-count" class="muted" role="status"></p><div id="catalog-grid" class="catalog-grid"></div><div id="catalog-empty" class="empty" hidden><h2>No skis match your search</h2><p>Try another product name, size, or ski type.</p></div></main>
-<footer><span>Kitten Factory <span class="muted">/ Product Management</span></span><span>IS 6465 · Member A contribution · 2026</span></footer>
-<noscript><p class="notice">JavaScript is required for the interactive product demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>
-<script src="../assets/js/public-fixtures.js" defer></script>
-<script src="../assets/js/catalog.js" defer></script></body></html>
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../helper/products.php';
+$user = current_user();
+$type = clean_text($_GET['type'] ?? null, 20);
+$stmt = db()->prepare("SELECT product_id, product_name, ski_type, size_cm, construction_makeup, selling_price, finished_quantity
+    FROM products WHERE status = 'Active' AND (? = '' OR ski_type = ?) ORDER BY product_name, size_cm");
+$stmt->execute([$type, $type]);
+$products = $stmt->fetchAll();
+page_start('Customer catalog', 'Customer catalog');
+?>
+<h1>Customer catalog</h1>
+<?= flash_html() ?>
+<form class="toolbar" method="get">
+<label class="field">Ski type <select name="type"><?= options_html(SKI_TYPES, $type, 'All types') ?></select></label><button>Filter</button>
+</form>
+<?php if (!$user): ?><p><a href="<?= h(app_url('security/login.php?next=' . rawurlencode(app_url('products/catalog.php')))) ?>">Sign in as a customer to shop</a>.</p><?php endif ?>
+<?php if (!$products): ?><p>No active products match this filter.</p><?php endif ?>
+<div class="cards">
+<?php foreach ($products as $p): ?>
+  <article class="card">
+    <h2><?= h($p['product_name']) ?></h2>
+    <p><?= h($p['ski_type']) ?> · <?= (int) $p['size_cm'] ?> cm · <?= h($p['construction_makeup']) ?></p>
+    <p><strong><?= money($p['selling_price']) ?></strong> per pair · <?= $p['finished_quantity'] > 0 ? (int) $p['finished_quantity'] . ' available' : 'Sold out' ?></p>
+    <?php if ($p['finished_quantity'] > 0 && !empty($user['customer_id']) && $user['role'] === 'Customer'): ?>
+    <form method="post" action="../shop/cart.php">
+      <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $p['product_id'] ?>">
+      <button class="primary" name="action" value="add">Add to cart</button>
+    </form>
+    <?php endif ?>
+  </article>
+<?php endforeach ?>
+</div>
+<?php page_end('Customer catalog'); ?>

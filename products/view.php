@@ -1,11 +1,25 @@
-<?php require_once __DIR__ . '/../helper/auth.php'; require_role(KF_STAFF); ?>
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Kitten Factory ski product management midterm prototype"><title>Product details | Kitten Factory</title><link rel="icon" href="../images/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="../assets/css/styles.css"></head>
-<body><a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><a class="brand" href="../index.php"><img src="../images/mark.svg" alt="" width="36" height="36"><span>KITTEN FACTORY<small>CARBON SKIS / WORKSHOP</small></span></a><?= site_nav('Products') ?></header>
-<div class="demo-bar"><span class="dot"></span> COURSE PROJECT <span class="demo-detail">Fictional data · This page still uses temporary browser data until it is connected to the database</span></div>
-<main id="main" tabindex="-1"><div class="breadcrumbs"><a href="index.php">Products</a> / Product details</div><div id="feedback" class="notice success" role="status"></div><div id="page-error" class="notice error" role="alert" hidden></div><div id="detail-content" hidden></div></main>
-<footer><span>Kitten Factory <span class="muted">/ Product Management</span></span><span>IS 6465 · Member A contribution · 2026</span></footer>
-<noscript><p class="notice">JavaScript is required for the interactive product demonstration. Enable JavaScript or review the wireframes in docs/wireframes.</p></noscript>
-<script src="../assets/js/fixtures.js" defer></script>
-<script src="../assets/js/products.js" defer></script></body></html>
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../helper/products.php';
+require_role(KF_STAFF);
+$product = product_find(id_param() ?? 0);
+if (!$product) {
+    flash('Product not found.', 'error');
+    redirect(app_url('products/index.php'));
+}
+$id = (int) $product['product_id'];
+page_start($product['product_name'], 'Products');
+?>
+<div class="breadcrumbs"><a href="index.php">Products</a> / <?= h(product_code($id)) ?></div>
+<?= flash_html() ?>
+<h1><?= h($product['product_name']) ?></h1>
+<dl class="panel">
+  <dt>Specifications</dt><dd><?= h($product['ski_type']) ?> · <?= (int) $product['size_cm'] ?> cm · <?= h($product['construction_makeup']) ?></dd>
+  <dt>Selling price</dt><dd><?= money($product['selling_price']) ?></dd>
+  <dt>Manufacturing cost</dt><dd><?= money($product['manufacturing_cost']) ?></dd>
+  <dt>Finished pairs</dt><dd><?= (int) $product['finished_quantity'] ?></dd>
+  <dt>Responsible employee</dt><dd><?= h($product['employee_name']) ?></dd>
+  <dt>Status</dt><dd><?= status_badge($product['status']) ?></dd>
+</dl>
+<p><a class="btn" href="edit.php?id=<?= $id ?>">Edit product</a> <a class="btn" href="delete.php?id=<?= $id ?>">Remove product</a></p>
+<?php page_end('Product Management'); ?>
