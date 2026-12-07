@@ -1,6 +1,5 @@
 # Kitten Factory final project
 
-# Kitten Factory final project
 
 Kitten Factory is a web application for a small carbon ski workshop. Staff manage products, raw materials, employees, customers, and user accounts, and customers buy skis from the same system. All pages are PHP backed by a SQLite database, with server-side login and role checks. All data are fictional.
 

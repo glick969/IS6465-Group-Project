@@ -10,7 +10,6 @@ Records also need to stay honest over time. Stock cannot be overwritten. Every c
 
 Checkout is designed to treat customers fairly. If a price or the available stock changes between the cart and the order, the customer is sent back to review it before paying. Payment is simulated, and the app never asks for card details. Stock checks, the order, and the payment are saved together in one transaction. a failed order leaves nothing half-saved.
 
-The interface should also help users correct mistakes without excluding them. Required fields have labels; money is marked in USD; product stock is measured in whole pairs. Validation retains entries and identifies fields needing correction. Status text accompanies color, focus indicators support keyboard navigation, and responsive layouts support small screens. These choices support accessibility, but further user and assistive-technology review is needed before claiming the interface is fully accessible.
 
 The interface should help people fix mistakes. Fields have labels, money is shown in USD, and product stock is counted in whole pairs. When a form has errors, the app keeps what the user typed and marks the fields that need attention. Status badges use words as well as color, and layouts adjust for small screens. These choices support accessibility, but this is not fully tested, so we do not claim the app is fully accessible.
 
