@@ -1,0 +1,30 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-C02  Read customer profiles\nFinal system: SQLite database; Employee or Admin role required";
+
+open [label="Employee: open Customers",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+list [label="System: list customers with name, username,
+and city and state, by last name"];
+mergeFilter [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+filter [label="Employee: search name or username",fillcolor="#fff5e7"];
+results [label="System: show matching customers and count"];
+detail [shape=diamond,label="Employee selects View?",fillcolor="#ffffff"];
+exists [shape=diamond,label="Customer exists?",fillcolor="#ffffff"];
+full [label="System: show username and status, email,
+address, phone, and order count"];
+missing [label="System: Customer not found; back to list"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> list [label="Yes"];
+list -> mergeFilter -> filter -> results -> detail;
+detail -> exists [label="Yes"];
+detail -> mergeFilter [label="Search again"];
+detail -> end [label="Done"];
+exists -> full [label="Yes"];
+full -> end;
+exists -> missing [label="No"];
+missing -> end;
+}

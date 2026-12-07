@@ -1,24 +1,42 @@
-digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P02  Read products\nMidterm activity flow: temporary sample data; no real authentication";
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P02  Read products\nFinal system: SQLite database; staff list needs Employee or Admin; catalog is public";
 
-viewer [shape=diamond,label="Viewer preview?",fillcolor="#fff"];
-staff [label="Employee: open product list",fillcolor="#fff5e7"];
-customer [label="Customer: open catalog",fillcolor="#fff5e7"];
-internal [label="Prototype: show internal fields and all statuses"];
-public [label="Prototype: active products and public fields only"];
+who [shape=diamond,label="Who is reading?",fillcolor="#ffffff"];
+staff [label="Employee: open Products",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+list [label="System: list products with price,
+manufacturing cost, pairs, and status"];
 mergeFilter [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
-filter [label="Actor: enter search or choose filters",fillcolor="#fff5e7"];
-matches [shape=diamond,label="Any matches?",fillcolor="#fff"];
-empty [label="Prototype: show no-results guidance"];
-retry [shape=diamond,label="Change or clear filters?",fillcolor="#fff"];
-results [label="Prototype: show matching records and count"];
-detail [shape=diamond,label="Staff selects View?",fillcolor="#fff"];
-exists [shape=diamond,label="Product exists?",fillcolor="#fff"];
-full [label="Prototype: show staff product details"];
-missing [label="Prototype: show not-found and return link"];
-start -> viewer; viewer -> staff [label="Staff"]; viewer -> customer [label="Customer"];
-staff -> internal -> mergeFilter; customer -> public -> mergeFilter; mergeFilter -> filter -> matches;
-matches -> empty [label="No"]; empty -> retry; retry -> mergeFilter [label="Yes"]; retry -> end [label="No"];
-matches -> results [label="Yes"]; results -> detail;
-detail -> exists [label="Yes"]; detail -> end [label="No / customer"];
-exists -> full [label="Yes"]; full -> end; exists -> missing [label="No"]; missing -> end;
+filter [label="Employee: search name or ID;
+choose type and status filters",fillcolor="#fff5e7"];
+results [label="System: show matching products and count"];
+detail [shape=diamond,label="Employee selects View?",fillcolor="#ffffff"];
+exists [shape=diamond,label="Product exists?",fillcolor="#ffffff"];
+full [label="System: show specifications, prices, pairs,
+responsible employee, and status"];
+missing [label="System: Product not found; back to list"];
+shopper [label="Customer or visitor: open catalog",fillcolor="#fff5e7"];
+catalog [label="System: show Active products only, with price and
+pairs available or Sold out; no costs or employees"];
+type [label="Shopper: optionally filter by ski type",fillcolor="#fff5e7"];
+start -> who;
+who -> staff [label="Staff"];
+who -> shopper [label="Shopper"];
+staff -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> list [label="Yes"];
+list -> mergeFilter -> filter -> results -> detail;
+detail -> exists [label="Yes"];
+detail -> mergeFilter [label="Search again"];
+detail -> end [label="Done"];
+exists -> full [label="Yes"];
+full -> end;
+exists -> missing [label="No"];
+missing -> end;
+shopper -> catalog -> type;
+type -> catalog [label="Filter"];
+type -> end [label="Done"];
 }

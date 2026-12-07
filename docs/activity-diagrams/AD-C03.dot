@@ -1,0 +1,43 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-C03  Update customer profile\nFinal system: SQLite database; Employee or Admin role required";
+
+open [label="Employee: select Edit for a customer",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Customer exists?",fillcolor="#ffffff"];
+missing [label="System: Customer not found; back to list"];
+form [label="System: load contact details;
+the linked sign-in is not editable"];
+mergeEdit [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+edit [label="Employee: revise name, address,
+state, ZIP, or phone",fillcolor="#fff5e7"];
+action [shape=diamond,label="Employee action?",fillcolor="#ffffff"];
+cancel [label="System: return to Customers unchanged"];
+valid [shape=diamond,label="Fields valid and
+form token valid?",fillcolor="#ffffff"];
+errors [label="System: field errors; keep entries"];
+save [label="System: update under the same customer ID"];
+stored [shape=diamond,label="Save succeeds?",fillcolor="#ffffff"];
+failure [label="System: explain failure; keep entries"];
+success [label="System: show customer details and updated message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> form [label="Yes"];
+form -> mergeEdit -> edit -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> valid [label="Save customer"];
+valid -> errors [label="No"];
+errors -> mergeEdit;
+valid -> save [label="Yes"];
+save -> stored;
+stored -> success [label="Yes"];
+success -> end;
+stored -> failure [label="No"];
+failure -> mergeEdit;
+}

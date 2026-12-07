@@ -1,0 +1,42 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-C04  Delete customer profile\nFinal system: SQLite database; Employee or Admin role required";
+
+open [label="Employee: select Remove",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Customer exists?",fillcolor="#ffffff"];
+missing [label="System: Customer not found; back to list"];
+orders [shape=diamond,label="Customer has orders?",fillcolor="#ffffff"];
+keep [label="System: explain the profile must be kept;
+offer only Return to customer"];
+deleteUI [label="System: explain the profile is deleted and
+the sign-in kept; offer Confirm delete"];
+action [shape=diamond,label="Employee confirms?",fillcolor="#ffffff"];
+cancel [label="System: return to customer unchanged"];
+delete [label="System: delete only if the customer
+still has no orders"];
+deleted [shape=diamond,label="Row deleted?",fillcolor="#ffffff"];
+refused [label="System: refuse; it may have order history"];
+success [label="System: return to Customers with a deleted
+message; sign-in account retained"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> orders [label="Yes"];
+orders -> keep [label="Yes"];
+keep -> end;
+orders -> deleteUI [label="No"];
+deleteUI -> action;
+action -> cancel [label="No"];
+cancel -> end;
+action -> delete [label="Yes"];
+delete -> deleted;
+deleted -> success [label="Yes"];
+success -> end;
+deleted -> refused [label="No"];
+refused -> keep;
+}

@@ -1,27 +1,51 @@
-digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P04  Delete or inactivate product\nMidterm activity flow: temporary sample data; no real authentication";
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P04  Delete or inactivate product\nFinal system: SQLite database; Employee or Admin role required";
 
-open [label="Employee: select removal option",fillcolor="#fff5e7"];
-exists [shape=diamond,label="Product exists?",fillcolor="#fff"];
-missing [label="Prototype: not-found; no change"];
-history [shape=diamond,label="Historical transactions?",fillcolor="#fff"];
-material [shape=diamond,label="Material requirements?",fillcolor="#fff"];
-historyUI [label="Prototype: block deletion; offer inactivation"];
-materialUI [label="Prototype: explain material blocker; offer inactivation"];
-eligibleUI [label="Prototype: show eligible deletion confirmation"];
-mergeOptions [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
-action [shape=diamond,label="Employee confirms
-permitted action?",fillcolor="#fff"];
-cancel [label="Prototype: keep record; return to details"];
-mutate [label="Prototype: recheck flags; delete eligible record
-or set linked record Inactive"];
-storage [shape=diamond,label="Temporary save succeeds?",fillcolor="#fff"];
-success [label="Prototype: return to list with explicit outcome"];
-failure [label="Prototype: show storage failure; no success claim"];
-start -> open -> exists; exists -> missing [label="No"]; missing -> end;
-exists -> history [label="Yes"]; history -> historyUI [label="Yes"]; history -> material [label="No"];
-material -> materialUI [label="Yes"]; material -> eligibleUI [label="No"];
-historyUI -> mergeOptions; materialUI -> mergeOptions; eligibleUI -> mergeOptions; mergeOptions -> action;
-action -> cancel [label="No / already inactive"]; cancel -> end;
-action -> mutate [label="Yes"]; mutate -> storage;
-storage -> success [label="Yes"]; success -> end; storage -> failure [label="No"]; failure -> end;
+open [label="Employee: select Remove",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Product exists?",fillcolor="#ffffff"];
+missing [label="System: Product not found; back to list"];
+linked [shape=diamond,label="Order history or
+material requirements?",fillcolor="#ffffff"];
+inactive [shape=diamond,label="Already Inactive?",fillcolor="#ffffff"];
+nochange [label="System: explain; no action needed"];
+inactUI [label="System: explain dependency;
+offer Confirm mark inactive"];
+deleteUI [label="System: explain deletion is permanent;
+offer Confirm delete"];
+action [shape=diamond,label="Employee confirms?",fillcolor="#ffffff"];
+cancel [label="System: return to product unchanged"];
+mark [label="System: set status Inactive;
+hidden from the catalog"];
+delete [label="System: delete only if still no orders
+and no material links"];
+deleted [shape=diamond,label="Row deleted?",fillcolor="#ffffff"];
+refused [label="System: refuse; show current dependencies"];
+success [label="System: show outcome message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> linked [label="Yes"];
+linked -> inactive [label="Yes"];
+inactive -> nochange [label="Yes"];
+nochange -> end;
+inactive -> inactUI [label="No"];
+linked -> deleteUI [label="No"];
+inactUI -> action;
+deleteUI -> action;
+action -> cancel [label="No"];
+cancel -> end;
+action -> mark [label="Mark inactive"];
+mark -> success;
+action -> delete [label="Delete"];
+delete -> deleted;
+deleted -> success [label="Yes"];
+deleted -> refused [label="No"];
+refused -> linked;
+success -> end;
 }

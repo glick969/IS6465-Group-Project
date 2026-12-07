@@ -30,47 +30,17 @@ flowchart LR
 | UC-C04 Delete Customer Profile | Staff | Confirm deletion of a profile without orders. | Profiles with orders remain in the database. Sign-in accounts are managed separately. |
 | UC-S01 Cart and Checkout | Customer with profile | Add items, update quantities, review prices, place a demo order, and view the receipt. | Changed price or inventory returns the customer to the cart. An unsuccessful transaction keeps the cart. A different customer cannot view the receipt. |
 
-## Staff Activity Diagram
+## Detailed documents
 
-```mermaid
-flowchart TD
-    Directory["Open staff directory"] --> Choice{"Choose action"}
-    Choice -->|Read| Details["Search or open details"]
-    Choice -->|Create or edit| Validate{"Valid fields?"}
-    Validate -->|Yes| Save["Save and open details"]
-    Validate -->|No| Feedback["Show field feedback"]
-    Choice -->|Remove| Dependencies{"Linked records?"}
-    Dependencies -->|None| Remove["Confirm and delete"]
-    Dependencies -->|Product links| Inactivate["Offer inactivation"]
-    Dependencies -->|Customer orders| Keep["Keep profile"]
-```
+Each use case above has a one-page use case document, an activity diagram, and wireframes in the same format as the rest of the project.
 
-## Checkout Activity Diagram
+| Use cases | Use case documents | Activity diagrams | Wireframes |
+|---|---|---|---|
+| UC-P01 to UC-P04 | docs/use-cases/UC-P01 to UC-P04 (DOCX), [product-use-cases.md](../use-cases/product-use-cases.md) | AD-P01 to AD-P04 | WF-P01, WF-P01E, WF-P02, WF-P02C, WF-P02D, WF-P03, WF-P04, WF-P04B, WF-P04H |
+| UC-C01 to UC-C04 | docs/use-cases/UC-C01 to UC-C04 (DOCX), [customer-use-cases.md](../use-cases/customer-use-cases.md) | AD-C01 to AD-C04 | WF-C01, WF-C01E, WF-C02, WF-C02D, WF-C03, WF-C04, WF-C04H |
+| UC-S01 | docs/use-cases/UC-S01_Shopping_Cart_and_Checkout.docx, [checkout-use-case.md](../use-cases/checkout-use-case.md) | AD-S01 | WF-S01, WF-S01R, WF-S01E, WF-S01O |
 
-```mermaid
-flowchart TD
-    Cart["Add or update cart items"] --> Review["Review total"]
-    Review --> Confirm["Confirm demo order"]
-    Confirm --> Check{"Stock and prices match?"}
-    Check -->|No| Feedback["Return to cart with feedback"]
-    Check -->|Yes| Transaction["Write order, lines, stock and payment"]
-    Transaction --> Result{"Save succeeds?"}
-    Result -->|Yes| Receipt["Clear cart and show receipt"]
-    Result -->|No| Rollback["Roll back and keep cart"]
-```
-
-## Final Wireframes
-
-![Directory, cart, and checkout wireframes](../wireframes/WF-Final-Customer-Checkout.svg)
-
-| Screen | Header and main region | Controls and feedback |
-|---|---|---|
-| Products | Products → Search / Type / Status → Product table | Add, View, Edit, Remove. Table includes price, cost and stock. |
-| Product form | Products → Add or Edit → Two-column specifications and inventory fields | Save, Cancel. Field feedback under invalid inputs. |
-| Customers | Customers → Search → Name, username, location and action columns | Add, View, Edit, Remove. Details show contact information and order count. |
-| Customer form | Customers → Add or Edit → Account selector on Add and contact fields | Save, Cancel. Account setup guidance when no eligible sign-in exists. |
-| Catalog | Catalog → Type filter → Product cards with price and available pairs | Add to cart for eligible shoppers. Sold-out products show availability. |
-| Cart and checkout | Cart → Item quantities and total → Order review → Receipt | Update, Remove, Review checkout, Place demo order. Stock and price changes appear above the table. |
+Activity diagrams are in docs/activity-diagrams and wireframes in docs/wireframes. All of them appear in the [design atlas](../design-atlas.html).
 
 ## ERD and Data Integrity
 

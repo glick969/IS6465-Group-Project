@@ -1,18 +1,38 @@
-digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P01  Create product\nMidterm activity flow: temporary sample data; no real authentication";
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P01  Create product\nFinal system: SQLite database; Employee or Admin role required";
 
-open [label="Employee: select Add product"]; form [label="Prototype: show required fields and unit hints"];
+open [label="Employee: open Products; select Add product",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+form [label="System: show product form with type, construction,
+employee, and status choices"];
 mergeEntry [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
-entry [label="Employee: enter or correct product values",fillcolor="#fff5e7"];
-action [shape=diamond,label="Employee action?",fillcolor="#fff"]; cancel [label="Prototype: return to list unchanged"];
-valid [shape=diamond,label="Required fields and
-values valid?",fillcolor="#fff"];
-errors [label="Prototype: show specific errors; retain entries"];
-save [label="Prototype: assign unique ID; attempt temporary save"];
-stored [shape=diamond,label="Storage available?",fillcolor="#fff"];
-failure [label="Prototype: explain failure; keep form values"];
-success [label="Prototype: show new record and temporary-save message"];
-start -> open -> form -> mergeEntry -> entry -> action; action -> cancel [label="Cancel"]; cancel -> end;
-action -> valid [label="Submit"]; valid -> errors [label="No"]; errors -> mergeEntry;
-valid -> save [label="Yes"]; save -> stored; stored -> success [label="Yes"]; success -> end;
-stored -> failure [label="No"]; failure -> mergeEntry;
+entry [label="Employee: enter specifications, prices,
+finished pairs, employee, and status",fillcolor="#fff5e7"];
+action [shape=diamond,label="Employee action?",fillcolor="#ffffff"];
+cancel [label="System: return to Products; nothing saved"];
+valid [shape=diamond,label="Values valid, employee exists,
+and form token valid?",fillcolor="#ffffff"];
+errors [label="System: field errors; keep entries"];
+save [label="System: insert the product with a new ID"];
+stored [shape=diamond,label="Insert succeeds?",fillcolor="#ffffff"];
+failure [label="System: explain failure; keep entries"];
+success [label="System: show product details and created message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> form [label="Yes"];
+form -> mergeEntry -> entry -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> valid [label="Save product"];
+valid -> errors [label="No"];
+errors -> mergeEntry;
+valid -> save [label="Yes"];
+save -> stored;
+stored -> success [label="Yes"];
+success -> end;
+stored -> failure [label="No"];
+failure -> mergeEntry;
 }

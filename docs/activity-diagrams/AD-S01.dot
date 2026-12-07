@@ -1,0 +1,59 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-S01  Shopping cart and checkout\nFinal system: SQLite database; Customer role with a profile required";
+
+open [label="Customer: select Add to cart in the catalog",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in as a Customer
+with a profile?",fillcolor="#ffffff"];
+denied [label="System: send to login or Access denied;
+no profile returns to the catalog"];
+stockAdd [shape=diamond,label="Pairs available?",fillcolor="#ffffff"];
+noStock [label="System: refuse; explain available stock"];
+cart [label="System: show cart with prices,
+quantities, and total"];
+mergeCart [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+change [label="Customer: change quantities, remove items,
+or select Review checkout",fillcolor="#fff5e7"];
+action [shape=diamond,label="Customer action?",fillcolor="#ffffff"];
+qty [shape=diamond,label="Quantity between 1
+and available pairs?",fillcolor="#ffffff"];
+review [label="System: show items, prices, and total;
+remember the reviewed prices"];
+place [shape=diamond,label="Customer selects
+Place demo order?",fillcolor="#ffffff"];
+txn [label="System: in one transaction, recheck stock
+and reviewed prices"];
+same [shape=diamond,label="Stock and prices
+unchanged?",fillcolor="#ffffff"];
+changed [label="System: roll back; keep cart;
+explain what changed"];
+save [label="System: save Paid order, order lines at the
+price charged, lower stock, simulated payment"];
+commit [shape=diamond,label="Commit succeeds?",fillcolor="#ffffff"];
+receipt [label="System: empty the cart; show the receipt
+(own orders only)"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> stockAdd [label="Yes"];
+stockAdd -> noStock [label="No"];
+noStock -> mergeCart;
+stockAdd -> cart [label="Yes"];
+cart -> mergeCart;
+mergeCart -> change -> action;
+action -> qty [label="Update"];
+qty -> noStock [label="No"];
+qty -> cart [label="Yes"];
+action -> cart [label="Remove"];
+action -> review [label="Review checkout"];
+action -> end [label="Leave"];
+review -> place;
+place -> mergeCart [label="Back to cart"];
+place -> txn [label="Yes"];
+txn -> same;
+same -> changed [label="No"];
+changed -> mergeCart;
+same -> save [label="Yes"];
+save -> commit;
+commit -> receipt [label="Yes"];
+receipt -> end;
+commit -> changed [label="No"];
+}

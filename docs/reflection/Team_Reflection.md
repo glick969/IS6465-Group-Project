@@ -8,11 +8,14 @@ Critical thinking shaped how records are removed/deleted. Products with order hi
 
 Records also need to stay honest over time. Stock cannot be overwritten. Every change needs a reason and is logged automatically under the signed-in employee, along with the time of the change. Changes that would take stock below zero are rejected. Material units lock once stock, history, or product links depend on them. Order lines keep the price charged at the time of sale, so later price changes do not rewrite past orders or the sales report.
 
-Checkout is designed to treat customers fairly. If a price or the available stock changes between the cart and the order, the customer is sent back to review it before paying. Payment is simulated, and the app never asks for card details. Stock checks, the order, and the payment are saved together in one transaction. a failed order leaves nothing half-saved.
-
+Checkout is designed to treat customers fairly. If a price or the available stock changes between the cart and the order, the customer is sent back to review it before paying. Payment is simulated, and the app never asks for card details. Stock checks, the order, and the payment are saved together in one transaction, so a failed order leaves nothing half-saved.
 
 The interface should help people fix mistakes. Fields have labels, money is shown in USD, and product stock is counted in whole pairs. When a form has errors, the app keeps what the user typed and marks the fields that need attention. Status badges use words as well as color, and layouts adjust for small screens. These choices support accessibility, but this is not fully tested, so we do not claim the app is fully accessible.
+
+All data in the app are fictional. AI assistance was used to draft code, diagrams, documents, and checks. Each student is responsible for understanding, testing, and revising the work they submit.
 
 ## Contributions and sources
 
 This combined reflection draws on Qingtian's product, customer, and checkout work and Tyler's login, security, raw material, user management, employee, and sales report work. The individual midterm reflections remain in this folder.
+
+Sources: Kitten Factory Project Proposal, pp. 2-4; IS6465 Lecture 1, pp. 17-20 and 22; IS6465 Lecture 2, pp. 6, 8, and 15-18.

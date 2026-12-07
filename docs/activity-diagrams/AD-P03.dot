@@ -1,23 +1,46 @@
-digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P03  Update product\nMidterm activity flow: temporary sample data; no real authentication";
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-P03  Update product\nFinal system: SQLite database; Employee or Admin role required";
 
-open [label="Employee: select Edit",fillcolor="#fff5e7"];
-exists [shape=diamond,label="Product exists?",fillcolor="#fff"];
-missing [label="Prototype: show not-found; no editable form"];
-form [label="Prototype: prefill values; retain identity and dependencies"];
+open [label="Employee: select Edit for a product",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+exists [shape=diamond,label="Product exists?",fillcolor="#ffffff"];
+missing [label="System: Product not found; back to list"];
+form [label="System: load current values; remember
+the finished pairs shown"];
 mergeEdit [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
-edit [label="Employee: revise or correct values",fillcolor="#fff5e7"];
-action [shape=diamond,label="Employee action?",fillcolor="#fff"];
-cancel [label="Prototype: return to details; keep stored values"];
-valid [shape=diamond,label="Values valid?",fillcolor="#fff"];
-errors [label="Prototype: specific errors; preserve edits"];
-save [label="Prototype: save revised record under the same ID"];
-stored [shape=diamond,label="Storage available?",fillcolor="#fff"];
-failure [label="Prototype: explain failure; preserve edits"];
-success [label="Prototype: show revised details and save message"];
-start -> open -> exists; exists -> missing [label="No"]; missing -> end;
-exists -> form [label="Yes"]; form -> mergeEdit -> edit -> action;
-action -> cancel [label="Cancel"]; cancel -> end;
-action -> valid [label="Save"]; valid -> errors [label="No"]; errors -> mergeEdit;
-valid -> save [label="Yes"]; save -> stored; stored -> success [label="Yes"]; success -> end;
-stored -> failure [label="No"]; failure -> mergeEdit;
+edit [label="Employee: revise specifications, prices,
+pairs, employee, or status",fillcolor="#fff5e7"];
+action [shape=diamond,label="Employee action?",fillcolor="#ffffff"];
+cancel [label="System: return to Products unchanged"];
+valid [shape=diamond,label="Values valid and
+form token valid?",fillcolor="#ffffff"];
+errors [label="System: field errors; keep entries"];
+save [label="System: update the same ID only if finished
+pairs still match what was shown"];
+stock [shape=diamond,label="Row updated?",fillcolor="#ffffff"];
+changed [label="System: stock changed since the form opened;
+nothing saved; reload current values"];
+success [label="System: show product details and updated message;
+past orders keep their prices"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> exists [label="Yes"];
+exists -> missing [label="No"];
+missing -> end;
+exists -> form [label="Yes"];
+form -> mergeEdit -> edit -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> valid [label="Save product"];
+valid -> errors [label="No"];
+errors -> mergeEdit;
+valid -> save [label="Yes"];
+save -> stock;
+stock -> success [label="Yes"];
+success -> end;
+stock -> changed [label="No"];
+changed -> form;
 }

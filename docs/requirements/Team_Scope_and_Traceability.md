@@ -1,6 +1,6 @@
 # Team Scope and Artifact Traceability
 
-The midterm contained two CRUD sets: Product Management and Raw Material Management. The final project adds User Management, Employees, and Customers as CRUD sets and the Sales Report and Cart/Checkout as interactive use cases. Pages are PHP backed by the SQLite database in DB/, with server-side login and role checks. The raw material use cases, diagrams, and wireframes were revised for the database version: stock changes are recorded under the signed-in employee, and data are saved permanently.
+The midterm contained two CRUD sets: Product Management and Raw Material Management. The final project adds User Management, Employees, and Customers as CRUD sets and the Sales Report and Cart/Checkout as interactive use cases. Pages are PHP backed by the SQLite database in DB/, with server-side login and role checks. All use cases, activity diagrams, and wireframes describe the final database version. Product and raw material documents from the midterm were revised to match.
 
 | Use case | Use case document | Activity diagram | Wireframes | Page |
 |---|---|---|---|---|
@@ -21,21 +21,25 @@ The midterm contained two CRUD sets: Product Management and Raw Material Managem
 | UC-E03 Update Employee | UC-E03_Update_Employee.docx | AD-E03 | WF-E03 | employees/edit.php |
 | UC-E04 Delete Employee or Disable Sign-in | UC-E04_Delete_Employee_or_Disable_Sign-in.docx | AD-E04 | WF-E04, WF-E04H | employees/delete.php |
 | UC-R01 View Sales Report (interactive) | UC-R01_View_Sales_Report.docx | AD-R01 | WF-R01, WF-R01E | admin/sales-report.php |
-| UC-C01–C04 Customer CRUD | [Final design](Qingtian_Final_Design.md) | Customer activity flow | Customer directory and form | customers/ |
-| UC-S01 Cart and checkout | [Final design](Qingtian_Final_Design.md) | Checkout activity flow | Cart and receipt | shop/ |
+| UC-C01 Create Customer Profile | UC-C01_Create_Customer_Profile.docx | AD-C01 | WF-C01, WF-C01E | customers/create.php |
+| UC-C02 Read Customer Profiles | UC-C02_Read_Customer_Profiles.docx | AD-C02 | WF-C02, WF-C02D | customers/index.php, view.php |
+| UC-C03 Update Customer Profile | UC-C03_Update_Customer_Profile.docx | AD-C03 | WF-C03; WF-C01E validation pattern | customers/edit.php |
+| UC-C04 Delete Customer Profile | UC-C04_Delete_Customer_Profile.docx | AD-C04 | WF-C04, WF-C04H | customers/delete.php |
+| UC-S01 Shopping Cart and Checkout (interactive) | UC-S01_Shopping_Cart_and_Checkout.docx | AD-S01 | WF-S01, WF-S01R, WF-S01E, WF-S01O | shop/cart.php, checkout.php, order.php |
 | UC-A01 Login supporting model | Supporting model and login wireframe | Not a CRUD set | WF-A01 | security/login.php |
 | Home navigation | Ordinary home page, not a data use case | Not applicable | Not required as a CRUD use case | index.php |
 
-Use case documents are in docs/use-cases; diagram sources and images are in docs/activity-diagrams and docs/wireframes. The visual index is docs/design-atlas.html.
+Use case documents are in docs/use-cases (DOCX, with a markdown copy per module); diagram sources and images are in docs/activity-diagrams and docs/wireframes. The visual index is docs/design-atlas.html.
 
 ## Shared data design
 
-DB/ERD.svg and DB/data-dictionary.md describe the proposed database. Product has one responsible employee. Products and materials are many-to-many through PRODUCT_MATERIAL, with a unique product/material pair and positive quantity per manufactured pair. Inventory adjustments link each stock change to a material and employee. ORDER_LINE retains the selling price at the time of sale. Checkout uses the existing product, customer, order, order line and payment relationships.
+DB/ERD.svg and DB/data-dictionary.md describe the database, built from DB/schema.sql. Product has one responsible employee. Products and materials are many-to-many through PRODUCT_MATERIAL, with a unique product/material pair and positive quantity per manufactured pair. Inventory adjustments link each stock change to a material and employee. ORDER_LINE retains the selling price at the time of sale. Checkout uses the existing product, customer, order, order line and payment relationships.
 
 ## Rule checks and boundaries
 
-- Product requirements and individual acceptance criteria are documented in Product_Requirements_and_Business_Rules.docx.
+- Product_Requirements_and_Business_Rules.docx records the midterm product requirements; the final product rules are in UC-P01 to UC-P04.
+- Products with order history or material requirements are inactivated, not deleted. Customers with orders keep their profiles.
 - Raw materials with any adjustment history are retained and inactivated. The revised code and UC-M04 count initial counts and corrections as history.
 - A material unit is locked when stock, adjustment history, or product links exist. The save handler retains the stored unit.
-- The current verification record distinguishes isolated rule checks from historical browser checks and outstanding team testing.
+- The final demo and testing steps are in docs/testing/Qingtian_Final_Demo.md; the other testing files are midterm browser checks.
 - Checkout updates finished stock. Automatic raw material consumption is outside checkout scope.

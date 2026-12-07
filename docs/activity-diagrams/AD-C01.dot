@@ -1,0 +1,45 @@
+digraph G { graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.3", ranksep="0.35", fontname="Arial", fontsize=16, labelloc=t]; node [shape=box,style="rounded,filled",fillcolor="#f2f4f1",color="#556659",fontname="Arial",fontsize=12,margin="0.15,0.10"]; edge [fontname="Arial",fontsize=10,color="#526456"]; start [shape=circle,label="",width=.16,style=filled,fillcolor="#263d32"]; end [shape=doublecircle,label="",width=.2,style=filled,fillcolor="#263d32"]; label="AD-C01  Create customer profile\nFinal system: SQLite database; Employee or Admin role required";
+
+open [label="Employee: open Customers; select Add customer",fillcolor="#fff5e7"];
+auth [shape=diamond,label="Signed in with
+Employee or Admin role?",fillcolor="#ffffff"];
+denied [label="System: send to login, or show
+Access denied (403); nothing loads"];
+free [shape=diamond,label="Any Customer sign-in
+without a profile?",fillcolor="#ffffff"];
+none [label="System: explain a sign-in is needed; Admin gets
+a link to create a Customer account (UC-U01)"];
+form [label="System: show account list and contact fields"];
+mergeEntry [shape=diamond,label="",width=.18,height=.18,fixedsize=true,fillcolor="white"];
+entry [label="Employee: choose the sign-in; enter name,
+address, state, ZIP, and optional phone",fillcolor="#fff5e7"];
+action [shape=diamond,label="Employee action?",fillcolor="#ffffff"];
+cancel [label="System: return to Customers; nothing saved"];
+valid [shape=diamond,label="Fields valid: lengths, two-letter state,
+ZIP or ZIP+4, form token?",fillcolor="#ffffff"];
+errors [label="System: field errors; keep entries"];
+save [label="System: insert the profile only if the
+sign-in still has no profile"];
+stored [shape=diamond,label="Profile saved?",fillcolor="#ffffff"];
+taken [label="System: account changed; reload and try again"];
+success [label="System: show customer details and created message"];
+start -> open -> auth;
+auth -> denied [label="No"];
+denied -> end;
+auth -> free [label="Yes"];
+free -> none [label="No"];
+none -> end;
+free -> form [label="Yes"];
+form -> mergeEntry -> entry -> action;
+action -> cancel [label="Cancel"];
+cancel -> end;
+action -> valid [label="Save customer"];
+valid -> errors [label="No"];
+errors -> mergeEntry;
+valid -> save [label="Yes"];
+save -> stored;
+stored -> success [label="Yes"];
+success -> end;
+stored -> taken [label="No"];
+taken -> mergeEntry;
+}

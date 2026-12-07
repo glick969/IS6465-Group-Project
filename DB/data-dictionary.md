@@ -28,7 +28,7 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 
 | Column | Type | Rules |
 |---|---|---|
-| material_id | INT, PK, auto-increment | Not editable; shown as M2001, M2002... in the prototype |
+| material_id | INT, PK, auto-increment | Not editable; shown as M2001, M2002... in the app |
 | material_name | VARCHAR(80) | Required |
 | description | VARCHAR(255) | Optional |
 | unit_of_measure | VARCHAR(20) | Required (for example sq m, kg, L, each). Locked once the material has stock, any INVENTORY_ADJUSTMENT history, or PRODUCT_MATERIAL links, because changing it would relabel earlier records without converting them |
@@ -65,7 +65,7 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 
 | Column | Type | Rules |
 |---|---|---|
-| product_id | INT, PK, auto-increment | Not editable; P1001... in the prototype |
+| product_id | INT, PK, auto-increment | Not editable; P1001... in the app |
 | responsible_employee_id | INT, FK to EMPLOYEE | Required |
 | product_name | VARCHAR(80) | Required |
 | ski_type | ENUM('Park','Powder','Touring') | Required |
@@ -76,7 +76,7 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 | finished_quantity | INT | Required, >= 0 whole pairs |
 | status | ENUM('Active','Inactive') | Default Active |
 
-**Delete rule: ** order history requires inactivation; material links block deletion; otherwise delete after confirmation.
+**Delete rule:** order history requires inactivation; material links block deletion; otherwise delete after confirmation.
 
 ## Shared and order tables
 
@@ -111,6 +111,6 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 
 ## Questions for joint review
 
-1. Products link to one responsible employee (Member A contract). Is that enough for "track product to specific workers," or do we want a production log table later?
+1. Products link to one responsible employee. Is that enough for "track product to specific workers," or do we want a production log table later?
 2. Should an order's employee_id stay optional (web orders) or be required?
 3. Confirm the units list for raw materials (sq m, kg, L, each).

@@ -1,6 +1,5 @@
 # Kitten Factory final project
 
-
 Kitten Factory is a web application for a small carbon ski workshop. Staff manage products, raw materials, employees, customers, and user accounts, and customers buy skis from the same system. All pages are PHP backed by a SQLite database, with server-side login and role checks. All data are fictional.
 
 ## Business objectives
@@ -111,12 +110,12 @@ Forms that change data must include `<?= csrf_field() ?>` and check `csrf_valid(
 |---|---|
 | All diagrams and ERD in one visual index | [Design atlas](docs/design-atlas.html) |
 | Overall use case model and login model | docs/use-case-model/ |
-| CRUD use case documents | docs/use-cases/: products UC-P01 to P04, raw materials UC-M01 to M04, user management UC-U01 to U04, employees UC-E01 to E04 (DOCX, plus a markdown copy per module) |
+| CRUD use case documents | docs/use-cases/: products UC-P01 to P04, raw materials UC-M01 to M04, user management UC-U01 to U04, employees UC-E01 to E04, customers UC-C01 to C04 (DOCX, plus a markdown copy per module) |
 | Interactive use case: sales report | docs/use-cases/UC-R01_View_Sales_Report.docx |
-| Customer CRUD use cases (UC-C01 to C04) | [Final product, customer, and checkout design](docs/requirements/Qingtian_Final_Design.md) |
-| Interactive use case: cart and checkout (UC-S01) | [Final product, customer, and checkout design](docs/requirements/Qingtian_Final_Design.md); demo steps in [Qingtian_Final_Demo.md](docs/testing/Qingtian_Final_Demo.md) |
-| Activity diagrams (AD-P, AD-M, AD-U, AD-E, AD-R01) | docs/activity-diagrams/ (DOT, SVG, PNG); customer and checkout flows in the [final design](docs/requirements/Qingtian_Final_Design.md) |
-| Wireframes for products, materials, login, users, employees, and the sales report | docs/wireframes/ (SVG, PNG); customer and checkout screens in docs/wireframes/WF-Final-Customer-Checkout.svg |
+| Interactive use case: cart and checkout | docs/use-cases/UC-S01_Shopping_Cart_and_Checkout.docx |
+| Product, customer, and checkout design overview | [Final design](docs/requirements/Qingtian_Final_Design.md) |
+| Activity diagrams for every use case (AD-P, AD-M, AD-U, AD-E, AD-C, AD-R01, AD-S01) | docs/activity-diagrams/ (DOT, SVG, PNG) |
+| Wireframes for every module, login, the sales report, and checkout | docs/wireframes/ (SVG, PNG) |
 | ERD and data dictionary | [ERD SVG](DB/ERD.svg), [ERD PNG](DB/ERD.png), [data dictionary](DB/data-dictionary.md) |
 | Product requirements and business rules (written for the midterm) | docs/requirements/Product_Requirements_and_Business_Rules.docx |
 | Team scope and artifact traceability | [Team traceability](docs/requirements/Team_Scope_and_Traceability.md) |
@@ -127,8 +126,8 @@ Forms that change data must include `<?= csrf_field() ?>` and check `csrf_valid(
 
 ## Team contributions
 
-- Qingtian Shi: database-backed Product and Customer CRUD, catalog, cart, checkout, and their final documentation.
-- Tyler Glick: login and security, raw material pages on the database, user management, employees, the sales report, their use cases, activity diagrams, and wireframes, the database schema and seed data, ERD/data dictionary, and reflection contribution.
+- Qingtian Shi: database-backed Product and Customer CRUD, catalog, cart, and checkout pages, and the final design overview and demo steps.
+- Tyler Glick: login and security, raw material pages on the database, user management, employees, the sales report, the final use cases, activity diagrams, and wireframes for every module, the database schema and seed data, ERD/data dictionary, and reflection contribution.
 - Both members: shared design review, the final merged-project check, and the presentation.
 
 ## Sources and AI assistance
