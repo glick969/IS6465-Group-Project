@@ -22,7 +22,7 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 | RAW_MATERIAL | INVENTORY_ADJUSTMENT | 1 to 0..many | Every stock change to a material is logged |
 | EMPLOYEE | INVENTORY_ADJUSTMENT | 1 to 0..many | Every stock change records the employee who made it |
 
-## Raw Material module tables (Member B)
+## Raw Material module tables
 
 ### RAW_MATERIAL
 
@@ -59,7 +59,7 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 
 **Delete rule:** a material can be permanently deleted only when quantity_on_hand is zero, it has no PRODUCT_MATERIAL links, and it has no INVENTORY_ADJUSTMENT history of any kind (initial counts and corrections included). Any other material is marked Inactive instead, so its history is preserved.
 
-## Product module table (Member A contract)
+## Product module table
 
 ### PRODUCT
 
@@ -76,7 +76,7 @@ Diagram: `DB/ERD.png` (editable source `DB/ERD.dot`, vector `DB/ERD.svg`). The i
 | finished_quantity | INT | Required, >= 0 whole pairs |
 | status | ENUM('Active','Inactive') | Default Active |
 
-**Delete rule (Member A):** order history requires inactivation; material links block deletion; otherwise delete after confirmation.
+**Delete rule: ** order history requires inactivation; material links block deletion; otherwise delete after confirmation.
 
 ## Shared and order tables
 

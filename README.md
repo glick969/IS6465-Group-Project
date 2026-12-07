@@ -1,6 +1,21 @@
 # Kitten Factory final project
 
-Database-backed ski inventory, customer profiles, orders, and workshop operations.
+# Kitten Factory final project
+
+Kitten Factory is a web application for a small carbon ski workshop. Staff manage products, raw materials, employees, customers, and user accounts, and customers buy skis from the same system. All pages are PHP backed by a SQLite database, with server-side login and role checks. All data are fictional.
+
+## Business objectives
+
+The project proposal set three goals for the workshop, and the final project adds a fourth:
+
+| Objective | How the application meets it |
+|---|---|
+| Keep product information accurate | Product CRUD keeps specifications, prices, costs, and finished stock in one database, and the customer catalog reads the same live data. |
+| Track inventory | Raw material CRUD logs every stock change with a reason and the signed-in employee, flags materials at or below their reorder level, and never lets stock go below zero. |
+| Support production planning | The sales report shows net sales by month and the most and least popular products, each with its responsible employee. |
+| Sell skis to customers | The cart and checkout place orders against current stock and prices, and every sale lowers stock and appears in the sales report. |
+
+Employees and user management support all four by tying records to real people and limiting each role to the information it needs.
 
 ## Run the project
 
@@ -11,8 +26,6 @@ php -S localhost:8000 router.php
 ```
 
 Open http://localhost:8000/index.php. The SQLite database is created automatically on the first page load; see [DB/README.md](DB/README.md) for the reset command and test accounts. Always include `router.php`: it blocks web access to the database file, SQL scripts, and helper code.
-
-`preview.py` serves pages without running PHP, so it no longer works for this project.
 
 ## Folder layout
 
@@ -27,8 +40,8 @@ Open http://localhost:8000/index.php. The SQLite database is created automatical
 | `products/` | Product CRUD and the public customer catalog |
 | `customers/` | Customer profile CRUD |
 | `shop/` | Shopping cart, checkout, and order receipt |
-| `assets/`, `images/` | Stylesheet, small scripts, and images |
-| `docs/` | Use cases, activity diagrams, wireframes, use case model, and reflections |
+| `assets/`, `images/` | Stylesheet, two small scripts (stock-change preview and password show/hide), and images |
+| `docs/` | Use cases, activity diagrams, wireframes, use case model, requirements, testing records, and reflections |
 
 ## Pages and demonstrations
 
@@ -51,6 +64,8 @@ Product examples: P1002 has no dependencies and can be deleted after confirmatio
 Material examples: M2003 demonstrates stock adjustments and low-stock indicators. Production use cannot reduce stock below zero, checked again at the moment of saving. Every adjustment records its reason, amount, time, and the signed-in employee. Any adjustment, including an initial count or correction, is inventory history and prevents permanent deletion. M2006 has zero stock, no links, and no history, so it is the eligible deletion example. Units are locked when stock, any adjustment history, or product links exist; the server ignores attempts to change a locked unit.
 
 User and employee examples: accounts linked to an employee or customer profile can be disabled but not deleted; you cannot change your own role, disable yourself, or delete yourself; there is always at least one active Admin. Employees with products, stock adjustments, or orders keep their record and have their sign-in disabled instead of being deleted. Disabled users are signed out on their next page load.
+
+Customer and checkout examples: customer profiles are linked to a Customer sign-in, and profiles with orders cannot be deleted. Sign in as pjones to add skis to the cart and place a simulated order; the order lowers stock, keeps the price charged, and appears in the sales report. A customer can only open their own receipts.
 
 Sales report rules: sales count Paid, Shipped, and Delivered orders by order date at the price on each order line; refunds count returns by return date; net sales = gross − refunds; popularity ranks by net pairs sold (sold − returned), then revenue.
 
@@ -99,28 +114,26 @@ Forms that change data must include `<?= csrf_field() ?>` and check `csrf_valid(
 | Overall use case model and login model | docs/use-case-model/ |
 | CRUD use case documents | docs/use-cases/: products UC-P01 to P04, raw materials UC-M01 to M04, user management UC-U01 to U04, employees UC-E01 to E04 (DOCX, plus a markdown copy per module) |
 | Interactive use case: sales report | docs/use-cases/UC-R01_View_Sales_Report.docx |
-| Activity diagrams (AD-P, AD-M, AD-U, AD-E, AD-R01) | docs/activity-diagrams/ (DOT, SVG, PNG) |
-| Wireframes for products, materials, login, users, employees, and the sales report | docs/wireframes/ (SVG, PNG) |
+| Customer CRUD use cases (UC-C01 to C04) | [Final product, customer, and checkout design](docs/requirements/Qingtian_Final_Design.md) |
+| Interactive use case: cart and checkout (UC-S01) | [Final product, customer, and checkout design](docs/requirements/Qingtian_Final_Design.md); demo steps in [Qingtian_Final_Demo.md](docs/testing/Qingtian_Final_Demo.md) |
+| Activity diagrams (AD-P, AD-M, AD-U, AD-E, AD-R01) | docs/activity-diagrams/ (DOT, SVG, PNG); customer and checkout flows in the [final design](docs/requirements/Qingtian_Final_Design.md) |
+| Wireframes for products, materials, login, users, employees, and the sales report | docs/wireframes/ (SVG, PNG); customer and checkout screens in docs/wireframes/WF-Final-Customer-Checkout.svg |
 | ERD and data dictionary | [ERD SVG](DB/ERD.svg), [ERD PNG](DB/ERD.png), [data dictionary](DB/data-dictionary.md) |
-| Product requirements and business rules | docs/requirements/Product_Requirements_and_Business_Rules.docx |
+| Product requirements and business rules (written for the midterm) | docs/requirements/Product_Requirements_and_Business_Rules.docx |
 | Team scope and artifact traceability | [Team traceability](docs/requirements/Team_Scope_and_Traceability.md) |
+| Business objectives | [Business objectives](#business-objectives) above |
 | Combined ethics and critical thinking reflection | [Team reflection](docs/reflection/Team_Reflection.md) |
-| Current checks and remaining verification | [Verification record](docs/testing/verification.md) |
-
-The [final design](docs/requirements/Qingtian_Final_Design.md) supersedes the midterm Product flows.
+| CRUD checklist (blank, and checked by another group) | docs/testing/ |
+| Final demo and testing steps | [Qingtian_Final_Demo.md](docs/testing/Qingtian_Final_Demo.md); the other files in docs/testing/ are midterm browser checks kept for history |
 
 ## Team contributions
 
 - Qingtian Shi: database-backed Product and Customer CRUD, catalog, cart, checkout, and their final documentation.
-- Tyler Glick (Member B): login and security, raw material pages on the database, user management, employees, the sales report, their use cases, activity diagrams, and wireframes, the database schema and seed data, ERD/data dictionary, and reflection contribution.
-- Both members: review the shared design, explain the submitted work, record their actual contributions, and perform the final merged-project check. Author names and approvals should reflect actual student review.
-
-## Verification status
-
-See the [final demo and verification record](docs/testing/Qingtian_Final_Demo.md). The front-end verification files are historical.
+- Tyler Glick: login and security, raw material pages on the database, user management, employees, the sales report, their use cases, activity diagrams, and wireframes, the database schema and seed data, ERD/data dictionary, and reflection contribution.
+- Both members: shared design review, the final merged-project check, and the presentation.
 
 ## Sources and AI assistance
 
-Project context comes from the supplied Kitten Factory proposal, two IS6465 lectures, SAD requirements template, and pasted midterm instructions. The original SVG logo and ski illustration were created for this prototype.
+Project context comes from the supplied Kitten Factory proposal, two IS6465 lectures, SAD requirements template, and the course project instructions. The original SVG logo and ski illustration were created for this project.
 
-AI assisted with drafting code, documentation, diagrams, and checks. Both students remain responsible for reviewing, understanding, and validating what they submit under course policy. No student sign-off, GitHub upload, or Canvas submission is implied by this package.
+AI assisted with drafting code, documentation, diagrams, and checks.
